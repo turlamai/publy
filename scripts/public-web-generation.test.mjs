@@ -12,12 +12,13 @@ test('public web generation is stable across LF/CRLF checkouts and still rejects
  try{
   for(const sub of ['scripts','docs','design/prototype','packages/server/src'])fs.mkdirSync(path.join(dir,sub),{recursive:true});
   fs.copyFileSync(path.join(root,'scripts/sync-public-web.mjs'),path.join(dir,'scripts/sync-public-web.mjs'));
+  fs.copyFileSync(path.join(root,'docs/family.css'),path.join(dir,'docs/family.css'));
   const inputs=['public-web.css','public-web.js','setup.html'];
   for(const name of inputs)fs.copyFileSync(path.join(root,'design/prototype',name),path.join(dir,'design/prototype',name));
   const run=(...args)=>execFileSync(process.execPath,[path.join(dir,'scripts/sync-public-web.mjs'),...args],{stdio:'pipe'});
   run();
   const generated=path.join(dir,'packages/server/src/web-assets.ts'),first=fs.readFileSync(generated,'utf8');
-  for(const file of [...inputs.map(n=>path.join(dir,'design/prototype',n)),generated,path.join(dir,'docs/web.css'),path.join(dir,'docs/site.js')]){
+  for(const file of [...inputs.map(n=>path.join(dir,'design/prototype',n)),generated,path.join(dir,'docs/web.css'),path.join(dir,'docs/site.js'),path.join(dir,'docs/family.css')]){
    fs.writeFileSync(file,fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n').replace(/\n/g,'\r\n'));
   }
   run('--check');run();assert.equal(fs.readFileSync(generated,'utf8'),first);
