@@ -299,7 +299,7 @@ button:hover{background:var(--kit-accent-hover)}button:disabled{opacity:.55;curs
 .small{font-size:12px;color:var(--kit-text-3);margin-top:16px}.steps{margin:12px 0 0;padding-left:20px;color:var(--kit-text-2);font-size:13px}.steps li{margin:2px 0}.steps a{color:var(--kit-accent-strong)}.small li{margin:4px 0}.foot{margin-top:28px;font-size:12px;color:var(--kit-text-3)}
 @media(max-width:560px){.plans{grid-template-columns:1fr}h1{font-size:27px}}
 ${WEB_CSS}</style>
-<script>(function(){var t=null;try{t=localStorage.getItem('publy-theme')}catch(_){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t})();</script>
+<script>(function(){var t=null;try{t=localStorage.getItem('publy-theme')}catch(_){}try{if(t!=='dark'&&t!=='light'){t=(typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}document.documentElement.dataset.theme=t}catch(_){}})();</script>
 <meta name="theme-color" content="#D97757"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2217%22%20fill%3D%22%23D97757%22%2F%3E%3Cpath%20d%3D%22M32%2048V18M20%2029l12-12%2012%2012%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"></head><body>
 <header class="kit-nav"><div class="kit-container kit-nav-inner">
 <a class="kit-brand" href="https://publy.jrtx.site/"><svg class="kit-brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="17" fill="#D97757"/><path d="M32 48V18M20 29l12-12 12 12" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Publy</span></a>
@@ -440,22 +440,25 @@ function hostedDirectPurchasePage(available: boolean): string {
   return `<!doctype html><html lang="zh-CN" class="publy-web"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Publy 托管版 · ¥29/月</title>
+<style>${FAMILY_CSS}</style>
 <style>
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif}
-.wrap{max-width:680px;margin:0 auto;padding:40px 22px 70px}a{color:var(--green)}h1{font:600 30px/1.25 var(--sans);margin:8px 0 10px}
-.lead{color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;margin-top:20px}
-label.field{display:block;margin-top:16px;font-size:12px;color:var(--muted)}input[type=text],input[type=password]{width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--card)}
-button{border:0;border-radius:8px;background:var(--green);color:var(--on-accent);font:inherit;font-weight:650;padding:11px 18px;cursor:pointer;margin-top:18px}button:disabled{opacity:.55;cursor:not-allowed}
+*{box-sizing:border-box}body{margin:0;background:var(--kit-bg);color:var(--kit-text);font:15px/1.7 var(--kit-font-sans)}
+.wrap{max-width:680px;margin:0 auto;padding:40px 22px 70px}a{color:var(--green)}h1{font:600 30px/1.25 var(--kit-font-display);margin:8px 0 10px;letter-spacing:-0.01em}
+.lead{color:var(--muted)}.card{background:var(--kit-bg-elevated);border:1px solid var(--kit-border);border-radius:var(--kit-radius-l);padding:24px;margin-top:20px}
+label.field{display:block;margin-top:16px;font-size:12px;color:var(--muted)}input[type=text],input[type=password]{width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(--kit-border);border-radius:var(--kit-radius-s);font:inherit;background:var(--kit-bg-elevated)}
+button{border:0;border-radius:999px;background:var(--kit-accent);color:var(--on-accent);font:inherit;font-weight:650;padding:11px 20px;cursor:pointer;margin-top:18px;transition:background .15s}button:hover{background:var(--kit-accent-hover)}button:disabled{opacity:.55;cursor:not-allowed}
 #msg{font-size:13px;margin-top:12px;color:var(--muted)}#msg.err{color:var(--danger)}
 .small{font-size:12px;color:var(--muted);margin-top:14px}.small li{margin:4px 0}.foot{margin-top:28px;font-size:12px;color:var(--muted)}
 #direct-qr{max-width:100%;height:auto;background:#fff;padding:10px;border-radius:8px;margin:12px auto;display:block}input{min-height:44px;color:var(--ink)}
-.order-summary{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--line)}.order-summary .small{margin-top:4px}.amount{font-size:32px;font-weight:650;white-space:nowrap;line-height:1.2}.amount small{display:block;font-size:12px;font-weight:400;color:var(--muted);text-align:right}#pay{width:100%;min-height:48px}#direct-result{border-top:1px solid var(--line);margin-top:20px;padding-top:12px;text-align:center}#purchase-link{display:block;padding:12px;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-weight:600}#refresh{margin-top:0}.checkout-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:24px}.checkout-nav a{font-weight:650;text-decoration:none}.checkout-nav button{margin:0}.next-primary{display:block;background:var(--green);color:var(--on-accent);border-radius:8px;padding:12px;text-decoration:none;font-weight:650}#onboarding-next p{color:var(--muted)}
+.order-summary{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--kit-border)}.order-summary .small{margin-top:4px}.amount{font-size:32px;font-weight:650;white-space:nowrap;line-height:1.2}.amount small{display:block;font-size:12px;font-weight:400;color:var(--muted);text-align:right}#pay{width:100%;min-height:48px}#direct-result{border-top:1px solid var(--kit-border);margin-top:20px;padding-top:12px;text-align:center}#purchase-link{display:block;padding:12px;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-weight:600}#refresh{margin-top:0}.checkout-nav{display:none}.next-primary{display:block;background:var(--kit-accent);color:var(--on-accent);border-radius:999px;padding:12px;text-decoration:none;font-weight:650;text-align:center}.next-primary:hover{background:var(--kit-accent-hover)}#onboarding-next p{color:var(--muted)}
 @media(max-width:480px){.wrap{padding:24px 16px 48px}.card{padding:18px}.order-summary{gap:8px}.amount{font-size:28px}}
-input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--green);outline-offset:3px}
-#copy-key,#refresh{background:transparent;color:var(--green);border:1px solid var(--line);font-weight:500;min-height:44px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--kit-accent);outline-offset:3px}
+#copy-key,#refresh{background:transparent;color:var(--kit-accent-strong);border:1px solid var(--kit-border);font-weight:500;min-height:44px;border-radius:999px}
 [hidden]{display:none!important}
-${WEB_CSS}</style><meta name="theme-color" content="#D97757"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2217%22%20fill%3D%22%23D97757%22%2F%3E%3Cpath%20d%3D%22M32%2048V18M20%2029l12-12%2012%2012%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"></head><body><div class="wrap">
-<nav class="checkout-nav" aria-label="页面导航"><a href="https://publy.jrtx.site/">← Publy</a><button class="secondary" type="button" data-theme-switch aria-pressed="false">切换主题</button></nav>
+${WEB_CSS}
+.publy-web .kit-brand,.publy-web .kit-brand span{color:var(--kit-text)}.publy-web .kit-nav-links a{color:var(--kit-text-2)}.publy-web .kit-nav-links a:hover{color:var(--kit-text);text-decoration:none}.publy-web .kit-nav-actions .theme-toggle{width:42px;min-height:42px;padding:0;border-radius:999px;margin-top:0;display:inline-flex;align-items:center;justify-content:center}.publy-web .kit-nav .langs{margin:0}</style><meta name="theme-color" content="#D97757"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2217%22%20fill%3D%22%23D97757%22%2F%3E%3Cpath%20d%3D%22M32%2048V18M20%2029l12-12%2012%2012%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"></head><body>
+<header class="kit-nav"><div class="kit-container kit-nav-inner"><a class="kit-brand" href="https://publy.jrtx.site/"><svg class="kit-brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="17" fill="#D97757"/><path d="M32 48V18M20 29l12-12 12 12" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Publy</span></a><nav class="kit-nav-links"><a href="https://publy.jrtx.site/start.html">开始使用</a><a href="/setup">配置公众号</a></nav><div class="kit-nav-actions"><button class="secondary theme-toggle" type="button" data-theme-switch aria-pressed="false" title="切换亮暗主题" aria-label="切换亮暗主题"></button></div></div></header>
+<main class="wrap">
 <h1>开通 Publy Personal</h1>
 <p class="lead">完成支付宝付款，开始使用公众号草稿托管服务。</p>
 <form class="card" id="buy">
@@ -480,8 +483,9 @@ ${WEB_CSS}</style><meta name="theme-color" content="#D97757"><link rel="icon" ty
   </ul>
 </div>
 <p class="foot"><a href="https://publy.jrtx.site/">首页</a> · <a href="/setup">连接公众号</a> · <a href="https://publy.jrtx.site/terms.html?lang=zh">服务条款</a> · <a href="https://publy.jrtx.site/privacy.html?lang=zh">隐私说明</a> · 运营者：Publy</p>
-</div>
+</main>
 <script>
+(function(){var t=null;try{t=localStorage.getItem('publy-theme')}catch(_){}try{if(t!=='dark'&&t!=='light'){t=(typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}document.documentElement.dataset.theme=t}catch(_){}})();
 try { sessionStorage.removeItem('publy_hosted_api_key'); } catch (_) {}
 var form = document.getElementById('buy'), msg = document.getElementById('msg'), button = document.getElementById('pay');
 var section = document.getElementById('direct-result'), state = document.getElementById('direct-state'), qr = document.getElementById('direct-qr');
