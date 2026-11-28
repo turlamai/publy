@@ -1,5 +1,9 @@
 # Changelog
 
+## Server 0.2.6 — 2026-11-28
+
+- The NowPay Direct checkout page (`hostedDirect` mode — what production actually serves on /hosted) gets the same family-kit treatment as the Commerce path: kit navigation, serif display headline, family accent buttons, dark-mode init. Page-state tests kept green by merging the theme init into the main script block.
+
 ## Server 0.2.5 — 2026-11-28
 
 - Hosted checkout page joins the family site-kit: kit navigation with the brand mark, family tokens for buttons/plans/focus rings, serif display headline, theme toggle and dark-mode init — the whole purchase flow now matches publy.jrtx.site.
