@@ -323,6 +323,21 @@ export class Store {
     return this.hostedIdentities.enroll(userId, Date.now());
   }
 
+  /** Legacy migration proof: possession of the CURRENT API key only.
+   * Caller must separately authenticate the Commerce customer, bind the
+   * resulting subject through authenticated S2S, and enforce rate limits.
+   * Never return user contact, key, or payment details to the caller.
+   * Enrollment is deliberately not performed here: missing hosted subject
+   * may indicate rollback and needs explicit migration eligibility checks. */
+  proveLegacyAccountControl(apiKey: string): string | null {
+    if (typeof apiKey !== "string" || apiKey.length === 0 || apiKey.length > 512) return null;
+    return this.transaction(() => {
+      const user = this.findUserByKey(apiKey);
+      if (!user || user.disabledAt !== 0) return null;
+      return this.resolveHostedSubject(user.id);
+    });
+  }
+
   /** Internal lookup; an absent or disabled user cannot resolve a subject. */
   resolveHostedSubject(userId: string): string | null {
     return this.hostedIdentities.resolve(userId);
