@@ -22,15 +22,22 @@ export async function executeCredentialRecovery(input: {
   const transport = input.transport ?? requestCredentialRecovery;
   const scope = { origin: input.origin, serviceId: input.serviceId,
     secret: input.secret, issuer: input.issuer, accountId, operationId: input.operationId };
-  let admitted;
+  let admitted: Awaited<ReturnType<Transport>>;
   try {
     admitted = await transport({ ...scope, action: "redeem", token: input.token });
-    if (admitted !== "pending") {
-      // Even a rejection may mean the original request already succeeded.
-      admitted = await transport({ ...scope, action: "reconcile", token: input.token });
-    }
   } catch {
-    return { status: "unavailable" };
+    admitted = "unavailable";
+  }
+  if (admitted !== "pending" && admitted !== "completed") {
+    const ambiguous = admitted === "unavailable";
+    try {
+      admitted = await transport({ ...scope, action: "reconcile", token: input.token });
+    } catch {
+      return { status: "unavailable" };
+    }
+    // A delayed first request could still commit after a negative lookup.
+    // Preserve the operation ID and retry rather than declaring rejection.
+    if (ambiguous && admitted === "not-admitted") return { status: "unavailable" };
   }
   if (admitted === "not-admitted") return { status: "not-admitted" };
   if (admitted !== "pending" && admitted !== "completed") return { status: "unavailable" };
