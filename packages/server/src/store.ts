@@ -117,6 +117,12 @@ export class Store {
         user_id TEXT NOT NULL,
         completed_at INTEGER NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS credential_recovery_ack_outbox (
+        operation_id TEXT PRIMARY KEY,
+        account_id TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        FOREIGN KEY(operation_id) REFERENCES credential_recovery_operations(operation_id)
+      );
       CREATE TABLE IF NOT EXISTS accounts (
         name TEXT PRIMARY KEY,
         app_id TEXT NOT NULL,
@@ -394,6 +400,30 @@ export class Store {
     ).get(operationId, userId);
   }
 
+  /** Only already-applied local rotations can enter this outbox. No API key
+   * or recovery grant is persisted in it. Use trusted service authentication
+   * to acknowledge the exact operation and account at Commerce. */
+  queueRecoveryAcknowledgement(userId: string, operationId: string): boolean {
+    return this.transaction(() => {
+      const accountId = this.resolveHostedSubject(userId);
+      if (!accountId || !this.hasCredentialRecovery(userId, operationId)) return false;
+      this.db.prepare(`INSERT INTO credential_recovery_ack_outbox(operation_id, account_id, created_at)
+        VALUES (?, ?, ?) ON CONFLICT(operation_id) DO NOTHING`).run(operationId, accountId, Date.now());
+      return true;
+    });
+  }
+
+  pendingRecoveryAcknowledgements(limit = 100): { operationId: string; accountId: string }[] {
+    if (!Number.isSafeInteger(limit) || limit < 1 || limit > 1000) throw new Error("RECOVERY_ACK_LIMIT");
+    return (this.db.prepare(`SELECT operation_id, account_id FROM credential_recovery_ack_outbox
+      ORDER BY created_at, operation_id LIMIT ?`).all(limit) as {operation_id: string; account_id: string}[])
+      .map(row => ({operationId: row.operation_id, accountId: row.account_id}));
+  }
+
+  confirmRecoveryAcknowledgement(operationId: string, accountId: string): void {
+    this.db.prepare("DELETE FROM credential_recovery_ack_outbox WHERE operation_id = ? AND account_id = ?").run(operationId, accountId);
+  }
+
   applyCredentialRecovery(userId: string, operationId: string):
     { status: "applied"; apiKey: string } | { status: "already-applied" } {
     if (!/^op_[a-f0-9]{64}$/.test(operationId)) throw new Error("RECOVERY_INVALID_OPERATION");
@@ -409,6 +439,9 @@ export class Store {
       this.db.prepare(
         "INSERT INTO credential_recovery_operations(operation_id, user_id, completed_at) VALUES (?, ?, ?)"
       ).run(operationId, userId, Date.now());
+      // Persist the acknowledgement in the same transaction as the key change.
+      // Legacy internal callers without a hosted subject do not have a remote operation.
+      this.queueRecoveryAcknowledgement(userId, operationId);
       return { status: "applied", apiKey } as const;
     });
   }
