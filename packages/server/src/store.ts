@@ -373,6 +373,12 @@ export class Store {
    * and its exact product/account scope before invoking this transaction.
    * A retry acknowledges completion without rotating or returning a key.
    * No public route may call this using untrusted request fields. */
+  hasCredentialRecovery(userId: string, operationId: string): boolean {
+    return !!this.db.prepare(
+      "SELECT 1 FROM credential_recovery_operations WHERE operation_id = ? AND user_id = ?"
+    ).get(operationId, userId);
+  }
+
   applyCredentialRecovery(userId: string, operationId: string):
     { status: "applied"; apiKey: string } | { status: "already-applied" } {
     if (!/^op_[a-f0-9]{64}$/.test(operationId)) throw new Error("RECOVERY_INVALID_OPERATION");
