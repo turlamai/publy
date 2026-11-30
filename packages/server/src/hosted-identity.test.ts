@@ -154,3 +154,32 @@ test("credential recovery is durable, scoped and does not rotate twice", () => {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("legacy account proof requires current active credential and existing stable subject", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "publy-legacy-proof-"));
+  const store = new Store(dir);
+  try {
+    const alice = store.createUser("legacy-alice", "free", 0);
+    const bob = store.createUser("legacy-bob", "free", 0);
+    assert.equal(store.proveLegacyAccountControl(alice.apiKey), null);
+    const subject = store.enrollHostedSubject(alice.id);
+    const other = store.enrollHostedSubject(bob.id);
+    store.incrementUsage(alice.id);
+    const before = store.findUserById(alice.id);
+    assert.equal(store.proveLegacyAccountControl(alice.apiKey), subject);
+    assert.equal(store.proveLegacyAccountControl(bob.apiKey), other);
+    assert.equal(store.proveLegacyAccountControl("legacy-alice"), null);
+    assert.equal(store.proveLegacyAccountControl(""), null);
+    assert.equal(store.proveLegacyAccountControl("x".repeat(513)), null);
+    assert.deepEqual(store.findUserById(alice.id), before);
+    const replacement = store.rotateApiKey(alice.id);
+    assert.equal(store.proveLegacyAccountControl(alice.apiKey), null);
+    assert.equal(store.proveLegacyAccountControl(replacement), subject);
+    store.setDisabled(alice.id, true);
+    assert.equal(store.proveLegacyAccountControl(replacement), null);
+    assert.equal(store.proveLegacyAccountControl(bob.apiKey), other);
+  } finally {
+    store.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
