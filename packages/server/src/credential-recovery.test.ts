@@ -66,3 +66,38 @@ test("remote rejection or completed operation missing locally never rotates cred
     assert.equal(store.hasCredentialRecovery(user.id, config.operationId), false);
   } finally { store.close(); fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test("ambiguous admission remains retryable when reconciliation races a delayed commit", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "publy-delayed-recovery-"));
+  const store = new Store(dir);
+  try {
+    const user = store.createUser("delayed", "free", 0);
+    store.enrollHostedSubject(user.id);
+    const operationId = "op_" + "c".repeat(64);
+    const config = { store, userId: user.id, origin: "https://commerce.example",
+      serviceId: "fixture", secret: Buffer.alloc(32, 7), issuer: "fixture",
+      operationId, token: "rec_" + "d".repeat(64) };
+    const actions: string[] = [];
+    const transport: typeof requestCredentialRecovery = async request => {
+      assert.equal(request.operationId, operationId);
+      actions.push(request.action);
+      if (request.action === "redeem") throw new Error("connection reset");
+      return "not-admitted";
+    };
+    assert.deepEqual(await executeCredentialRecovery({ ...config, transport }), { status: "unavailable" });
+    assert.deepEqual(actions, ["redeem", "reconcile"]);
+    assert.equal(store.findUserByKey(user.apiKey)?.id, user.id);
+    assert.equal(store.hasCredentialRecovery(user.id, operationId), false);
+    const result = await executeCredentialRecovery({ ...config, transport: async request => {
+      assert.equal(request.operationId, operationId);
+      if (request.action === "redeem") return "not-admitted";
+      if (request.action === "reconcile") return "pending";
+      return "completed";
+    }});
+    assert.equal(result.status, "applied");
+    if (result.status !== "applied") throw new Error("expected applied");
+    assert.equal(result.acknowledged, true);
+    assert.equal(store.findUserByKey(user.apiKey), null);
+    assert.equal(store.findUserByKey(result.apiKey)?.id, user.id);
+  } finally { store.close(); fs.rmSync(dir, { recursive: true, force: true }); }
+});
