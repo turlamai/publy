@@ -15,6 +15,6 @@ Owner direction 2026-11-30: Racket owns business/server/CLI logic; retain the ex
 | Delivery / 交付 | Immutable builds, Compose, non-root, persistent storage, backup/restore, fixed egress, real controlled acceptance / 不可变构建、容器、非 root、持久化、恢复、固定出口、真实试点 |
 | Cutover / 切换 | Stop old writer, snapshot and verify, reversible switch, then retire Node business implementation / 停止旧写入、快照验收、可逆切换、最终删除旧业务实现 |
 
-Current candidate: health only, not ready for traffic. It refuses hosted configuration, requires a pre-existing encryption key, binds only to loopback, never opens a database or sends a draft. Do not deploy it or configure a production proxy against it.
+Current candidate: health and authenticated read-only account listing against an isolated SQLite snapshot, not ready for traffic. It refuses hosted configuration, requires a pre-existing encryption key, binds only to loopback, never creates or writes a database or sends a draft. Do not deploy it or configure a production proxy against it.
 
-当前候选仅实现健康检查，不可接管流量；拒绝托管配置，要求已有加密密钥，仅绑定回环地址，不打开数据库、不投递草稿。禁止部署到生产或将代理指向候选。
+当前候选实现健康检查与隔离 SQLite 快照的认证只读账号查询，不可接管流量；拒绝托管配置，要求已有加密密钥，仅绑定回环地址，不创建或写入数据库、不投递草稿。禁止部署到生产或将代理指向候选。
