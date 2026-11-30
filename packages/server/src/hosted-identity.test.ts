@@ -121,3 +121,36 @@ test("concurrent enrollment produces exactly one stable subject", async () => {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("credential recovery is durable, scoped and does not rotate twice", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "publy-recovery-"));
+  let store = new Store(dir);
+  try {
+    const alice = store.createUser("recovery-alice", "free", 0);
+    const bob = store.createUser("recovery-bob", "free", 0);
+    const subject = store.enrollHostedSubject(alice.id);
+    store.incrementUsage(alice.id);
+    const operation = "op_" + "a".repeat(64);
+    const before = store.findUserById(alice.id)!;
+    assert.throws(() => store.applyCredentialRecovery(alice.id, "invalid"), /RECOVERY_INVALID_OPERATION/);
+    const result = store.applyCredentialRecovery(alice.id, operation);
+    assert.equal(result.status, "applied");
+    if (result.status !== "applied") throw new Error("expected applied");
+    assert.equal(store.findUserByKey(alice.apiKey), null);
+    assert.equal(store.findUserByKey(result.apiKey)?.id, alice.id);
+    store.close();
+    store = new Store(dir);
+    assert.deepEqual(store.applyCredentialRecovery(alice.id, operation), { status: "already-applied" });
+    assert.equal(store.findUserByKey(result.apiKey)?.id, alice.id);
+    assert.equal(store.resolveHostedSubject(alice.id), subject);
+    assert.equal(store.findUserById(alice.id)?.publishCount, before.publishCount);
+    assert.equal(store.findUserById(alice.id)?.expiresAt, before.expiresAt);
+    assert.throws(() => store.applyCredentialRecovery(bob.id, operation), /RECOVERY_SCOPE_CONFLICT/);
+    assert.equal(store.findUserByKey(bob.apiKey)?.id, bob.id);
+    store.setDisabled(alice.id, true);
+    assert.throws(() => store.applyCredentialRecovery(alice.id, "op_" + "b".repeat(64)), /RECOVERY_ACCOUNT_UNAVAILABLE/);
+  } finally {
+    store.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
