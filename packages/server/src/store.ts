@@ -112,6 +112,11 @@ export class Store {
         disabled_at INTEGER NOT NULL DEFAULT 0,
         created_at INTEGER NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS credential_recovery_operations (
+        operation_id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        completed_at INTEGER NOT NULL
+      );
       CREATE TABLE IF NOT EXISTS accounts (
         name TEXT PRIMARY KEY,
         app_id TEXT NOT NULL,
@@ -362,6 +367,29 @@ export class Store {
     const apiKey = newApiKey();
     this.db.prepare("UPDATE users SET api_key = ? WHERE id = ?").run(apiKey, userId);
     return apiKey;
+  }
+
+  /** Internal only: the caller must verify a Commerce recovery operation
+   * and its exact product/account scope before invoking this transaction.
+   * A retry acknowledges completion without rotating or returning a key.
+   * No public route may call this using untrusted request fields. */
+  applyCredentialRecovery(userId: string, operationId: string):
+    { status: "applied"; apiKey: string } | { status: "already-applied" } {
+    if (!/^op_[a-f0-9]{64}$/.test(operationId)) throw new Error("RECOVERY_INVALID_OPERATION");
+    return this.transaction(() => {
+      const existing = this.db.prepare(
+        "SELECT user_id FROM credential_recovery_operations WHERE operation_id = ?"
+      ).get(operationId) as { user_id: string } | undefined;
+      if (existing && existing.user_id !== userId) throw new Error("RECOVERY_SCOPE_CONFLICT");
+      const user = this.findUserById(userId);
+      if (!user || user.disabledAt !== 0) throw new Error("RECOVERY_ACCOUNT_UNAVAILABLE");
+      if (existing) return { status: "already-applied" } as const;
+      const apiKey = this.rotateApiKey(userId);
+      this.db.prepare(
+        "INSERT INTO credential_recovery_operations(operation_id, user_id, completed_at) VALUES (?, ?, ?)"
+      ).run(operationId, userId, Date.now());
+      return { status: "applied", apiKey } as const;
+    });
   }
 
   setDisabled(userId: string, disabled: boolean): void {
