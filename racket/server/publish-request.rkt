@@ -8,7 +8,7 @@
 (define (present? s) (and (string? s) (not (string=? (string-trim s) ""))))
 ;; Candidate accepts only immediate prepared content with explicit cover.
 ;; No fallback to untrusted media IDs, no scheduled send, no rendering yet.
-(define (parse-publish-request req)
+(define (parse-publish-request req #:scheduled? [scheduled? #f])
   (unless (hash? req) (reject))
   (define (get k [default #f]) (hash-ref req k default))
   (define account (get 'account))
@@ -19,7 +19,7 @@
   (define images (get 'images '()))
   (unless (and (present? account) (present? title) (member type '("article" "image_post"))
                (string? html) (<= (string-length html) 1000000)
-               (present? cover) (not (get 'publishAt))
+               (present? cover) (if scheduled? (present? (get 'publishAt)) (not (get 'publishAt)))
                (not (equal? (get 'coverMode) "auto"))
                (list? images) (<= 1 (length images) 50))
     (reject))
