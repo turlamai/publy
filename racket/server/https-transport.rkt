@@ -1,5 +1,5 @@
 #lang racket/base
-(require json net/http-client openssl racket/port racket/string racket/async-channel)
+(require json net/http-client openssl racket/port racket/string racket/async-channel "multipart.rkt")
 (provide make-wechat-transport)
 
 (define host "api.weixin.qq.com")
@@ -21,7 +21,7 @@
                  (string? url)
                  (string-prefix? url (string-append prefix "/cgi-bin/"))
                  (not (regexp-match? #px"[\\s#]" url))
-                 (if (eq? method 'GET) (not body) (hash? body)))
+                 (if (eq? method 'GET) (not body) (or (hash? body) (multipart? body))))
       (reject))
     (define target (substring url (string-length prefix)))
     (define scope (make-custodian))
@@ -35,9 +35,14 @@
              (with-handlers ([exn:fail? (lambda (_) (async-channel-put result #f))])
                (define-values (status headers in)
                  (connector method target
-                            (if body (list "Content-Type: application/json" "Accept-Encoding: identity")
-                                (list "Accept-Encoding: identity"))
-                            (and body (jsexpr->bytes body))))
+                            (cond [(multipart? body)
+                                   (list (string-append "Content-Type: " (multipart-content-type body))
+                                         "Accept-Encoding: identity")]
+                                  [body (list "Content-Type: application/json" "Accept-Encoding: identity")]
+                                  [else (list "Accept-Encoding: identity")])
+                            (cond [(multipart? body) (multipart-data body)]
+                                  [body (jsexpr->bytes body)]
+                                  [else #f])))
                (define parsed
                  (dynamic-wind void
                    (lambda ()
