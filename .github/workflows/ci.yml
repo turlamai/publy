@@ -124,3 +124,8 @@ jobs:
           raco pkg install --auto --batch --no-docs --name permit .deps/permit
       - name: Run Racket tests
         run: raco test racket
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify Node and Racket credential interoperability
+        run: node scripts/verify-racket-credential-interop.mjs
