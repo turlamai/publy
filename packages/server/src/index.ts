@@ -8,6 +8,7 @@
 // issuance; /admin console for the operator. See docs/business.md.
 
 import crypto from "node:crypto";
+import { startRecoveryAcknowledgementWorker } from "./recovery-ack-worker.js";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -78,6 +79,8 @@ export interface ServerConfig {
     offerId: string; racketExecutable: string; verifierScript: string; trustStore: string;
     enroll: boolean; fetcher?: typeof fetch;
   };
+  /** Opt-in trusted recovery service configuration; separate from billing keys. */
+  hostedRecovery?: { origin: string; serviceId: string; secret: Uint8Array; issuer: string; intervalMs?: number };
   hostedDirect?: NowpayDirectConfig;
   payments?: {
     /** Old checkout is off by default. This opt-in permits only isolated tests. */
@@ -168,7 +171,36 @@ export function loadServerConfig(configPath?: string): ServerConfig {
     hostedDirect: loadHostedDirect(raw.hostedDirect),
     hostedCheckout: loadHostedCheckout(raw.hostedCheckout, file),
     hostedAdmission: loadHostedAdmission(raw.hostedAdmission, file),
+    hostedRecovery: loadHostedRecovery(raw.hostedRecovery),
   };
+}
+
+function loadHostedRecovery(raw: unknown): ServerConfig["hostedRecovery"] {
+  if (raw === undefined) return undefined;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("hostedRecovery must be an object");
+  const value = raw as Record<string, unknown>;
+  const allowed = new Set(["origin", "serviceId", "issuer", "secretFile", "intervalMs"]);
+  if (Object.keys(value).some(key => !allowed.has(key))) throw new Error("hostedRecovery contains unsupported fields");
+  const text = (key: string): string => {
+    const v = value[key];
+    if (typeof v !== "string" || !v.trim() || v.includes("\0")) throw new Error(`hostedRecovery.${key} is required`);
+    return v;
+  };
+  let origin: URL;
+  try { origin = new URL(text("origin")); } catch { throw new Error("hostedRecovery.origin is invalid"); }
+  const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname);
+  if ((origin.protocol !== "https:" && !(loopback && origin.protocol === "http:")) ||
+      origin.pathname !== "/" || origin.search || origin.hash || origin.username || origin.password)
+    throw new Error("hostedRecovery.origin must be a root HTTPS origin (HTTP only for loopback)");
+  const secretFile = text("secretFile");
+  if (!path.isAbsolute(secretFile)) throw new Error("hostedRecovery.secretFile must be absolute");
+  let secret: Buffer;
+  try { secret = fs.readFileSync(secretFile); } catch { throw new Error("hostedRecovery.secretFile is not readable"); }
+  if (secret.length < 32 || secret.length > 128) throw new Error("hostedRecovery secret must be 32-128 raw bytes");
+  const intervalMs = value.intervalMs;
+  if (intervalMs !== undefined && (typeof intervalMs !== "number" || !Number.isSafeInteger(intervalMs) || intervalMs < 100 || intervalMs > 300000))
+    throw new Error("hostedRecovery.intervalMs must be between 100 and 300000");
+  return { origin: origin.origin, serviceId: text("serviceId"), issuer: text("issuer"), secret, intervalMs };
 }
 
 function loadHostedDirect(raw: unknown): NowpayDirectConfig | undefined {
@@ -410,6 +442,15 @@ export function buildApp(config: ServerConfig) {
   if (config.hostedDirect && (config.hostedAdmission || config.hostedCheckout || config.sandboxCheckout || config.payments?.enableLegacyCheckout)) {
     throw new Error("hostedDirect requires an exclusive payment and admission configuration");
   }
+  if (config.hostedRecovery) {
+    const recovery = config.hostedRecovery;
+    if (recovery.intervalMs !== undefined && (!Number.isSafeInteger(recovery.intervalMs) || recovery.intervalMs < 100 || recovery.intervalMs > 300000))
+      throw new Error("RECOVERY_ACK_INTERVAL");
+    for (const billing of [config.hostedAdmission, config.hostedCheckout, config.sandboxCheckout]) {
+      if (billing && (billing.serviceId === recovery.serviceId || Buffer.from(billing.secret).equals(Buffer.from(recovery.secret))))
+        throw new Error("hostedRecovery requires independent service identity and secret");
+    }
+  }
   const legacyCheckoutEnabled = config.payments?.enableLegacyCheckout === true;
   // Money must not be taken unless the same deployment can verify and activate
   // the Permit entitlement. Both halves are required for the public flow.
@@ -435,7 +476,17 @@ export function buildApp(config: ServerConfig) {
 
   const store = new Store(dataDir);
   if (config.secretKey) { store.setSecretKey(config.secretKey); store.migrateSecrets(); }
-  app.addHook("onClose", async () => store.close());
+  let recoveryWorker: ReturnType<typeof startRecoveryAcknowledgementWorker> | undefined;
+  if (config.hostedRecovery) {
+    const recovery = config.hostedRecovery;
+    app.addHook("onReady", async () => {
+      recoveryWorker = startRecoveryAcknowledgementWorker({ ...recovery, store });
+    });
+  }
+  app.addHook("onClose", async () => {
+    await recoveryWorker?.stop();
+    store.close();
+  });
   const tokens = new TokenManager(dataDir);
   const materials = new MaterialCache(dataDir);
 

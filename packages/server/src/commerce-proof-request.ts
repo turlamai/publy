@@ -126,3 +126,16 @@ export async function observeHostedProof(input: {
     return unavailable();
   }
 }
+
+/** Recovery uses the same wire framing but a separate service credential and
+ * a fixed purpose. Never use this helper with the checkout/proof key. */
+export function signRecoveryRequest(action: "redeem" | "reconcile" | "complete", input: {
+  serviceId: string; secret: Uint8Array; timestamp: number; nonce: string;
+  issuer: string; accountId: string; body: Uint8Array;
+}): string {
+  if (!["redeem", "reconcile", "complete"].includes(action)) throw new Error("Invalid recovery action");
+  return signHostedRequest("/v1/recovery/" + action, {
+    ...input, scope: { issuer: input.issuer, subjectType: "account",
+      subjectId: input.accountId, offerId: "credential-recovery", productId: "publy" },
+  });
+}
