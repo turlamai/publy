@@ -1,0 +1,51 @@
+#lang racket/base
+(require rackunit db json net/url racket/port racket/promise racket/string
+         web-server/http "config.rkt" "publish-http.rkt" "token-cache.rkt")
+(module+ test
+  (define conn (sqlite3-connect #:database 'memory #:mode 'create))
+  (dynamic-wind void
+    (lambda ()
+      (define cfg (validate-server-config
+        (hasheq 'apiKey "admin" 'secretKey (make-string 64 #\a)
+                'accounts (list (hasheq 'name "shared" 'appId "fixture" 'appSecret "fixture"))) "server.json"))
+      (query-exec conn "CREATE TABLE users (id TEXT PRIMARY KEY, api_key TEXT, disabled_at INTEGER)")
+      (query-exec conn "CREATE TABLE accounts (name TEXT PRIMARY KEY, app_id TEXT, app_secret TEXT, owner_user_id TEXT)")
+      (query-exec conn "CREATE TABLE immediate_publish_claims (request_key TEXT PRIMARY KEY, owner TEXT NOT NULL, fingerprint TEXT NOT NULL, state TEXT NOT NULL, media_id TEXT, completed_at INTEGER, account TEXT, title TEXT, created_at INTEGER)")
+      (define sends 0)
+      (define lose? #f)
+      (define (transport method url body)
+        (cond [(string-contains? url "/token?") (hasheq 'access_token "fixture" 'expires_in 7200)]
+              [(string-contains? url "/material/add_material?") (hasheq 'media_id "cover" 'url "https://mmbiz.qpic.cn/cover")]
+              [(string-contains? url "/draft/add?")
+               (set! sends (add1 sends))
+               (if lose? (error "fixture response lost") (hasheq 'media_id "draft"))]
+              [else (error "unexpected fixture call")]))
+      (define handler (make-isolated-publish-handler conn cfg transport (make-token-cache transport)))
+      (define (call method path [body #f] [key #"admin"])
+        (handler (request method (string->url path) (list (header #"x-api-key" key))
+                          (delay '()) body "127.0.0.1" 8081 "127.0.0.1")))
+      (define (body-of response)
+        (call-with-input-bytes (call-with-output-bytes (response-output response)) read-json))
+      (define payload (hasheq 'account "shared" 'type "article" 'title "fixture"
+                              'cover "cover.png" 'images (list (hasheq 'name "cover.png" 'data "YQ=="))
+                              'idempotencyKey "first"))
+      (define (post p [key #"admin"]) (call #"POST" "/v1/publish" (jsexpr->bytes p) key))
+      (check-equal? (response-code (post payload #"bad")) 401)
+      (check-equal? (response-code (call #"POST" "/v1/publish" #"{}{}")) 400)
+      (check-equal? (response-code (post (hash-remove payload 'cover))) 400)
+      (check-equal? sends 0)
+      (check-equal? (body-of (post payload)) (hasheq 'mediaId "draft" 'requestId "first"))
+      (check-equal? (body-of (post payload)) (hasheq 'mediaId "draft" 'requestId "first"))
+      (check-equal? sends 1)
+      (check-equal? (body-of (call #"GET" "/v1/publish-result/first"))
+                    (hasheq 'status "confirmed" 'mediaId "draft" 'requestId "first"))
+      (check-equal? (response-code (call #"GET" "/v1/publish-result/first" #f #"bad")) 401)
+      (check-equal? (response-code (post (hash-set payload 'title "changed"))) 409)
+      (set! lose? #t)
+      (define uncertain (hash-set payload 'idempotencyKey "second"))
+      (check-equal? (response-code (post uncertain)) 409)
+      (check-equal? (body-of (call #"GET" "/v1/publish-result/second")) (hasheq 'status "unknown"))
+      (check-equal? (response-code (post uncertain)) 409)
+      (check-equal? sends 2)
+      (check-equal? (response-code (call #"POST" "/v1/signup" #"{}")) 503))
+    (lambda () (disconnect conn))))
