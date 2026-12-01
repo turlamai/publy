@@ -112,6 +112,17 @@ export class Store {
         disabled_at INTEGER NOT NULL DEFAULT 0,
         created_at INTEGER NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS credential_recovery_operations (
+        operation_id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        completed_at INTEGER NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS credential_recovery_ack_outbox (
+        operation_id TEXT PRIMARY KEY,
+        account_id TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        FOREIGN KEY(operation_id) REFERENCES credential_recovery_operations(operation_id)
+      );
       CREATE TABLE IF NOT EXISTS accounts (
         name TEXT PRIMARY KEY,
         app_id TEXT NOT NULL,
@@ -318,6 +329,21 @@ export class Store {
     return this.hostedIdentities.enroll(userId, Date.now());
   }
 
+  /** Legacy migration proof: possession of the CURRENT API key only.
+   * Caller must separately authenticate the Commerce customer, bind the
+   * resulting subject through authenticated S2S, and enforce rate limits.
+   * Never return user contact, key, or payment details to the caller.
+   * Enrollment is deliberately not performed here: missing hosted subject
+   * may indicate rollback and needs explicit migration eligibility checks. */
+  proveLegacyAccountControl(apiKey: string): string | null {
+    if (typeof apiKey !== "string" || apiKey.length === 0 || apiKey.length > 512) return null;
+    return this.transaction(() => {
+      const user = this.findUserByKey(apiKey);
+      if (!user || user.disabledAt !== 0) return null;
+      return this.resolveHostedSubject(user.id);
+    });
+  }
+
   /** Internal lookup; an absent or disabled user cannot resolve a subject. */
   resolveHostedSubject(userId: string): string | null {
     return this.hostedIdentities.resolve(userId);
@@ -362,6 +388,62 @@ export class Store {
     const apiKey = newApiKey();
     this.db.prepare("UPDATE users SET api_key = ? WHERE id = ?").run(apiKey, userId);
     return apiKey;
+  }
+
+  /** Internal only: the caller must verify a Commerce recovery operation
+   * and its exact product/account scope before invoking this transaction.
+   * A retry acknowledges completion without rotating or returning a key.
+   * No public route may call this using untrusted request fields. */
+  hasCredentialRecovery(userId: string, operationId: string): boolean {
+    return !!this.db.prepare(
+      "SELECT 1 FROM credential_recovery_operations WHERE operation_id = ? AND user_id = ?"
+    ).get(operationId, userId);
+  }
+
+  /** Only already-applied local rotations can enter this outbox. No API key
+   * or recovery grant is persisted in it. Use trusted service authentication
+   * to acknowledge the exact operation and account at Commerce. */
+  queueRecoveryAcknowledgement(userId: string, operationId: string): boolean {
+    return this.transaction(() => {
+      const accountId = this.resolveHostedSubject(userId);
+      if (!accountId || !this.hasCredentialRecovery(userId, operationId)) return false;
+      this.db.prepare(`INSERT INTO credential_recovery_ack_outbox(operation_id, account_id, created_at)
+        VALUES (?, ?, ?) ON CONFLICT(operation_id) DO NOTHING`).run(operationId, accountId, Date.now());
+      return true;
+    });
+  }
+
+  pendingRecoveryAcknowledgements(limit = 100): { operationId: string; accountId: string }[] {
+    if (!Number.isSafeInteger(limit) || limit < 1 || limit > 1000) throw new Error("RECOVERY_ACK_LIMIT");
+    return (this.db.prepare(`SELECT operation_id, account_id FROM credential_recovery_ack_outbox
+      ORDER BY created_at, operation_id LIMIT ?`).all(limit) as {operation_id: string; account_id: string}[])
+      .map(row => ({operationId: row.operation_id, accountId: row.account_id}));
+  }
+
+  confirmRecoveryAcknowledgement(operationId: string, accountId: string): void {
+    this.db.prepare("DELETE FROM credential_recovery_ack_outbox WHERE operation_id = ? AND account_id = ?").run(operationId, accountId);
+  }
+
+  applyCredentialRecovery(userId: string, operationId: string):
+    { status: "applied"; apiKey: string } | { status: "already-applied" } {
+    if (!/^op_[a-f0-9]{64}$/.test(operationId)) throw new Error("RECOVERY_INVALID_OPERATION");
+    return this.transaction(() => {
+      const existing = this.db.prepare(
+        "SELECT user_id FROM credential_recovery_operations WHERE operation_id = ?"
+      ).get(operationId) as { user_id: string } | undefined;
+      if (existing && existing.user_id !== userId) throw new Error("RECOVERY_SCOPE_CONFLICT");
+      const user = this.findUserById(userId);
+      if (!user || user.disabledAt !== 0) throw new Error("RECOVERY_ACCOUNT_UNAVAILABLE");
+      if (existing) return { status: "already-applied" } as const;
+      const apiKey = this.rotateApiKey(userId);
+      this.db.prepare(
+        "INSERT INTO credential_recovery_operations(operation_id, user_id, completed_at) VALUES (?, ?, ?)"
+      ).run(operationId, userId, Date.now());
+      // Persist the acknowledgement in the same transaction as the key change.
+      // Legacy internal callers without a hosted subject do not have a remote operation.
+      this.queueRecoveryAcknowledgement(userId, operationId);
+      return { status: "applied", apiKey } as const;
+    });
   }
 
   setDisabled(userId: string, disabled: boolean): void {
