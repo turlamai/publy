@@ -1,0 +1,32 @@
+#lang racket/base
+(require db rackunit "config.rkt" "credentials.rkt" "publish-auth.rkt")
+(module+ test
+  (define conn (sqlite3-connect #:database 'memory #:mode 'create))
+  (dynamic-wind void
+    (lambda ()
+      (define key (make-string 64 #\a))
+      (define cfg (validate-server-config
+        (hasheq 'apiKey "admin-key" 'secretKey key
+                'accounts (list (hasheq 'name "shared" 'appId "shared-app" 'appSecret "shared-secret")))
+        "server.json"))
+      (query-exec conn "CREATE TABLE users (id TEXT PRIMARY KEY, api_key TEXT, disabled_at INTEGER)")
+      (query-exec conn "CREATE TABLE accounts (name TEXT PRIMARY KEY, app_id TEXT, app_secret TEXT, owner_user_id TEXT)")
+      (query-exec conn "INSERT INTO users VALUES ('a','a-key',0),('b','b-key',0),('c','c-key',1)")
+      (for ([name '("owned" "shared" "disabled")] [owner '("a" "a" "c")])
+        (query-exec conn "INSERT INTO accounts VALUES (?, ?, ?, ?)" name "db-app" (encrypt-credential key "db-secret") owner))
+      (define own (authorize-publish conn cfg "a-key" "owned"))
+      (check-equal? (publish-identity-owner own) "user:a")
+      (check-equal? (publish-identity-account own) "owned")
+      (check-equal? (publish-identity-app-id own) "db-app")
+      (check-equal? (publish-identity-secret own) "db-secret")
+      (check-false (authorize-publish conn cfg "b-key" "owned"))
+      (check-false (authorize-publish conn cfg "a-key" "shared"))
+      (check-false (authorize-publish conn cfg "c-key" "disabled"))
+      (check-false (authorize-publish conn cfg "bad" "owned"))
+      (check-false (authorize-publish conn cfg "admin-key" "missing"))
+      (check-equal? (publish-identity-owner (authorize-publish conn cfg "admin-key" "owned")) "admin")
+      (check-equal? (publish-identity-secret (authorize-publish conn cfg "admin-key" "shared")) "shared-secret")
+      (query-exec conn "UPDATE users SET api_key = 'new-key' WHERE id = 'a'")
+      (check-false (authorize-publish conn cfg "a-key" "owned"))
+      (check-true (publish-identity? (authorize-publish conn cfg "new-key" "owned"))))
+    (lambda () (disconnect conn))))
