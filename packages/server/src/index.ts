@@ -8,6 +8,7 @@
 // issuance; /admin console for the operator. See docs/business.md.
 
 import crypto from "node:crypto";
+import { startRecoveryAcknowledgementWorker } from "./recovery-ack-worker.js";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -78,6 +79,8 @@ export interface ServerConfig {
     offerId: string; racketExecutable: string; verifierScript: string; trustStore: string;
     enroll: boolean; fetcher?: typeof fetch;
   };
+  /** Opt-in trusted recovery service configuration; separate from billing keys. */
+  hostedRecovery?: { origin: string; serviceId: string; secret: Uint8Array; issuer: string; intervalMs?: number };
   hostedDirect?: NowpayDirectConfig;
   payments?: {
     /** Old checkout is off by default. This opt-in permits only isolated tests. */
@@ -435,7 +438,17 @@ export function buildApp(config: ServerConfig) {
 
   const store = new Store(dataDir);
   if (config.secretKey) { store.setSecretKey(config.secretKey); store.migrateSecrets(); }
-  app.addHook("onClose", async () => store.close());
+  let recoveryWorker: ReturnType<typeof startRecoveryAcknowledgementWorker> | undefined;
+  if (config.hostedRecovery) {
+    const recovery = config.hostedRecovery;
+    app.addHook("onReady", async () => {
+      recoveryWorker = startRecoveryAcknowledgementWorker({ ...recovery, store });
+    });
+  }
+  app.addHook("onClose", async () => {
+    await recoveryWorker?.stop();
+    store.close();
+  });
   const tokens = new TokenManager(dataDir);
   const materials = new MaterialCache(dataDir);
 
