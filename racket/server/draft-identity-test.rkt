@@ -1,0 +1,18 @@
+#lang racket/base
+(require rackunit "draft-identity.rkt")
+(module+ test
+  (define base (hasheq 'account "fixture" 'type "article" 'title "微信🔐" 'html "<p>test</p>"))
+  (define key (draft-idempotency-key base))
+  (check-true (regexp-match? #px"^[0-9a-f]{32}$" key))
+  (check-equal? key (draft-idempotency-key (hash-set base 'idempotencyKey "untrusted")))
+  (check-equal? key (draft-idempotency-key (hash-set base 'author "")))
+  (check-not-equal? key (draft-idempotency-key (hash-set base 'needOpenComment #f)))
+  (check-not-equal? key (draft-idempotency-key (hash-set base 'publishAt "2026-12-02T00:00:00Z")))
+  (define a (hasheq 'name "a.png" 'data "YQ==" 'contentType "image/png"))
+  (define b (hasheq 'name "b.png" 'data "Yg==" 'contentType "image/png"))
+  (check-not-equal? (draft-idempotency-key (hash-set base 'images (list a b)))
+                    (draft-idempotency-key (hash-set base 'images (list b a))))
+  (check-not-equal? (draft-idempotency-key (hash-set base 'images (list a)))
+                    (draft-idempotency-key (hash-set base 'images (list (hash-set a 'data "Yg==")))))
+  (check-exn exn:fail? (lambda () (draft-idempotency-key (hash-remove base 'title))))
+  (check-exn exn:fail? (lambda () (draft-idempotency-key (hash-set base 'needOpenComment "false")))))
