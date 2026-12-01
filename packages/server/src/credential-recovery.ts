@@ -46,15 +46,22 @@ export async function executeCredentialRecovery(input: {
     // A completed remote operation must never initiate a local rotation,
     // even if a stale local backup lost the original operation record.
     if (admitted === "completed") {
-      return input.store.hasCredentialRecovery(input.userId, input.operationId)
-        ? { status: "already-applied", acknowledged: true }
-        : { status: "local-failure" };
+      if (!input.store.hasCredentialRecovery(input.userId, input.operationId)) return { status: "local-failure" };
+      input.store.confirmRecoveryAcknowledgement(input.operationId, accountId);
+      return { status: "already-applied", acknowledged: true };
     }
     const local = input.store.applyCredentialRecovery(input.userId, input.operationId);
     let acknowledged = false;
     try {
       acknowledged = (await transport({ ...scope, action: "complete" })) === "completed";
     } catch { /* local commit is durable; retry acknowledgement separately */ }
+    if (acknowledged) {
+      try { input.store.confirmRecoveryAcknowledgement(input.operationId, accountId); }
+      catch { /* Duplicate acknowledgement is safe; retain the durable queue. */ }
+    } else {
+      try { input.store.queueRecoveryAcknowledgement(input.userId, input.operationId); }
+      catch { /* Newly applied operations already have an atomic outbox entry. */ }
+    }
     return { ...local, acknowledged };
   } catch {
     return { status: "local-failure" };
