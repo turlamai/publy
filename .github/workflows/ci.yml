@@ -129,3 +129,5 @@ jobs:
           node-version: 22
       - name: Verify Node and Racket credential interoperability
         run: node scripts/verify-racket-credential-interop.mjs
+      - name: Verify Node and Racket draft identity interoperability
+        run: node --experimental-strip-types scripts/verify-racket-draft-identity.mjs
