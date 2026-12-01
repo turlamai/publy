@@ -12,7 +12,7 @@
   (define (reject field) (error 'publy-server "invalid configuration field: ~a" field))
   (unless (hash? raw) (reject 'root))
   ;; This isolated candidate must never silently accept hosted payment settings.
-  (for ([field '(hostedDirect hostedCheckout hostedAdmission payments)])
+  (for ([field '(hostedDirect hostedCheckout hostedAdmission hostedRecovery sandboxCheckout payments)])
     (when (hash-has-key? raw field) (reject field)))
   (define host (hash-ref raw 'host "127.0.0.1"))
   (define port (hash-ref raw 'port 8081))
