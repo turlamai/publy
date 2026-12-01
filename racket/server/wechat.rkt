@@ -1,6 +1,6 @@
 #lang racket/base
-(require json net/uri-codec racket/string)
-(provide fetch-access-token draft-add draft-page
+(require json net/uri-codec racket/string net/url "multipart.rkt")
+(provide fetch-access-token draft-add draft-page upload-image-material
          exn:fail:wechat? exn:fail:wechat-kind exn:fail:wechat-code)
 
 ;; Transport is injected: (method url json-body) -> decoded JSON object.
@@ -62,3 +62,24 @@
         (fail 'listing-unavailable))
       (hasheq 'mediaId id 'title title 'updateTime time)))
   (values total summaries))
+
+;; Only return validated material identity and an HTTPS URL.
+(define (upload-image-material transport token filename mime bytes)
+  (unless (present? token) (fail 'invalid-input))
+  (define body (make-image-multipart filename mime bytes))
+  (define data
+    (request transport 'POST "material/add_material"
+             (list (cons 'access_token token) (cons 'type "image"))
+             body 'material-outcome-unknown))
+  (define id (hash-ref data 'media_id #f))
+  (define raw (hash-ref data 'url #f))
+  (unless (and (present? id) (present? raw)) (fail 'material-outcome-unknown))
+  (define normalized (regexp-replace #px"(?i:^http://)" raw "https://"))
+  (define parsed (string->url normalized))
+  (unless (and (equal? (url-scheme parsed) "https")
+               (member (url-host parsed) '("mmbiz.qpic.cn" "mmbiz.qlogo.cn"))
+               (not (url-user parsed))
+               (or (not (url-port parsed)) (= (url-port parsed) 443))
+               (not (regexp-match? #px"[\\s<>\"']" normalized)))
+    (fail 'material-outcome-unknown))
+  (values id normalized))
