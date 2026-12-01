@@ -30,4 +30,4 @@
                   (if admin? "admin" (string-append "user:" (vector-ref user 0)))
                   (vector-ref row 0) (vector-ref row 1)
                   (decrypt-credential (server-config-secret-key cfg) (vector-ref row 2))))]
-           [else #f]))))]))
+           [else #f])))]))
