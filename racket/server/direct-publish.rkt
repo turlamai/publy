@@ -1,6 +1,6 @@
 #lang racket/base
 (require racket/string "publish-request.rkt" "publish-auth.rkt" "publish-pipeline.rkt"
-         "direct-claims.rkt" "recovery-store.rkt")
+         "direct-claims.rkt")
 (provide execute-direct-publish!)
 ;; Isolated integration seam. Admission callback MUST obtain fresh trusted
 ;; Commerce/Permit authorization and return the authoritative period, or #f.
@@ -14,7 +14,8 @@
     [(not (and identity (string-prefix? (publish-identity-owner identity) "user:"))) (result "denied")]
     [else
      (define user (substring (publish-identity-owner identity) 5))
-     (define subject (resolve-recovery-subject conn user))
+     ;; Direct uses the authenticated legacy buyer ID, not recovery enrollment.
+     (define subject user)
      (define key (hash-ref request 'idempotencyKey #f))
      (define fp (prepared-request-fingerprint parsed))
      (define account (prepared-request-account parsed))
@@ -23,8 +24,7 @@
        (and current (equal? (publish-identity-owner identity) (publish-identity-owner current))
             (equal? (publish-identity-account identity) (publish-identity-account current))
             (equal? (publish-identity-app-id identity) (publish-identity-app-id current))
-            (equal? (publish-identity-secret identity) (publish-identity-secret current))
-            (equal? subject (resolve-recovery-subject conn user))))
+            (equal? (publish-identity-secret identity) (publish-identity-secret current))))
      (define (fresh-period)
        (with-handlers ([exn:fail? (lambda (_) #f)])
          (and subject
