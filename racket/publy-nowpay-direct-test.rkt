@@ -1,6 +1,6 @@
 #lang racket/base
 (require rackunit permit/issuer permit/envelope
-         (submod "publy-hosted-admission-cli.rkt" test-support))
+         "publy-direct-verifier.rkt")
 (define-values (private public) (generate-ed25519-keypair))
 (define trust (jsexpr->trust-store
   (hasheq 'protocol "permit-trust-store" 'version 1 'issuer "issuer_synthetic"
@@ -27,3 +27,13 @@
 (check-false (hash-ref (inspect-direct (hash-set input 'at "2026-11-23T00:00:30Z") trust) 'authorizes_use))
 (for ([field '(request_nonce service_id provider_product_id valid_from valid_until observed_at fresh_until)])
  (check-false (hash-ref (inspect-direct (hash-set input 'credential (proof (hash-set extension field "2026-11-22T00:00:00Z"))) trust) 'authorizes_use)))
+
+;; Valid signature alone must not authorize a longer or malformed window.
+(for ([fresh '("2026-11-23T00:00:29Z" "2026-11-23T00:00:31Z" "2026-11-23T00:01:00Z")])
+  (check-false (hash-ref (inspect-direct (hash-set input 'credential (proof (hash-set extension 'fresh_until fresh))) trust) 'authorizes_use)))
+(check-false (hash-ref (inspect-direct (hash-set input 'at "2026-11-22T23:59:59Z") trust) 'authorizes_use))
+(check-false (canonical-utc-seconds "2026-02-30T00:00:00Z"))
+(check-false (canonical-utc-seconds "2026-11-23T00:00:60Z"))
+(check-false (canonical-utc-seconds "2026-11-23T00:00:00.000Z"))
+(check-equal? (- (canonical-utc-seconds "2026-11-23T00:00:30Z")
+                 (canonical-utc-seconds "2026-11-23T00:00:00Z")) 30)
