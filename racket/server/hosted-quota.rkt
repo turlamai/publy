@@ -53,7 +53,7 @@
                 (query-exec conn "UPDATE hosted_quota_reservations SET state='reserved' WHERE subject=? AND request_id=?" subject request)
                 (query-exec conn "INSERT INTO hosted_quota_reservations(subject,request_id,fingerprint,period_start,period_end,state,attachment_bytes) VALUES(?,?,?,?,?,'reserved',?)"
                             subject request fingerprint start end size))
-            (hasheq 'status "reserved" 'state "reserved")])])))
+            (hasheq 'status "reserved" 'state "reserved")])]))))
 (define (transition! conn subject request target allowed)
   (with-quota-transaction conn
     (lambda ()
@@ -61,14 +61,14 @@
       (unless (member state allowed) (reject))
       (unless (equal? state target)
         (query-exec conn "UPDATE hosted_quota_reservations SET state=? WHERE subject=? AND request_id=?" target subject request))
-      target))
+      target)))
 (define (begin-hosted-send! conn subject request now)
   (unless (nat? now) (reject))
   (with-quota-transaction conn
     (lambda ()
       (query-exec conn "UPDATE hosted_quota_reservations SET state='sending' WHERE subject=? AND request_id=? AND state='reserved' AND period_start<=? AND period_end>?" subject request now now)
       (unless (= 1 (query-value conn "SELECT changes()")) (reject))
-      "sending"))
+      "sending")))
 (define (mark-hosted-unknown! conn subject request)
   (transition! conn subject request "unknown" '("sending" "unknown")))
 (define (confirm-hosted-success! conn subject request)
