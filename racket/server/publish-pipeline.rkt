@@ -1,7 +1,7 @@
 #lang racket/base
 (require racket/string racket/list
          "wechat.rkt" "token-cache.rkt" "immediate-claims.rkt")
-(provide publish-prepared-draft!)
+(provide publish-prepared-draft! deliver-prepared-draft!)
 ;; Internal candidate only. Caller must authorize the account and bind the
 ;; request fingerprint to the complete immutable input before invoking this.
 ;; Prepared article contains already-rendered content; cover processing is
@@ -14,6 +14,22 @@
                                  #:article article #:cover cover #:images [images '()]
                                  #:image-post? [image-post? #f]
                                  #:clock [clock (lambda () (inexact->exact (floor (current-inexact-milliseconds))))])
+  (deliver-prepared-draft! transport cache #:account account #:app-id app-id #:secret secret
+    #:article article #:cover cover #:images images #:image-post? image-post?
+    #:claim (lambda () (if (claim-immediate! conn key owner fingerprint account (hash-ref article 'title) (clock)) #f
+                          (lookup-immediate conn key owner fingerprint)))
+    #:before-send void
+    #:confirm (lambda (media-id) (confirm-immediate! conn key owner fingerprint media-id (clock))
+                            (lookup-immediate conn key owner fingerprint))
+    #:on-failure void))
+
+;; Shared validated delivery machinery. Callbacks are trusted internal seams.
+;; claim returns #f for a newly reserved operation, otherwise a replay result.
+(define (deliver-prepared-draft! transport cache
+                                 #:account account #:app-id app-id #:secret secret
+                                 #:article article #:cover cover #:images [images '()]
+                                 #:image-post? [image-post? #f]
+                                 #:claim claim #:before-send before-send #:confirm confirm #:on-failure on-failure)
   ;; Validate all local inputs before claiming or causing remote side effects.
   ;; Attachments are triples of safe upload filename, MIME and image bytes.
   (define (attachment? a)
@@ -21,7 +37,7 @@
          (string? (car a)) (regexp-match? #px"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$" (car a))
          (member (cadr a) '("image/jpeg" "image/png" "image/gif" "image/webp"))
          (bytes? (caddr a)) (<= 1 (bytes-length (caddr a)) (* 10 1024 1024))))
-  (unless (and (andmap present? (list key owner fingerprint account app-id secret))
+  (unless (and (andmap present? (list account app-id secret))
                (hash? article) (present? (hash-ref article 'title #f))
                (string? (hash-ref article 'content #f))
                (attachment? cover) (list? images) (andmap attachment? images)
@@ -38,11 +54,12 @@
     (error 'publish-pipeline "unresolved attachment reference"))
   ;; Reserve before any remote work. Even a pre-send failure conservatively
   ;; holds the identity until explicit reconciliation. Never auto-retry.
+  (define replay (claim))
   (cond
-    [(not (claim-immediate! conn key owner fingerprint account (hash-ref article 'title) (clock)))
-     (lookup-immediate conn key owner fingerprint)]
+    [replay replay]
     [else
-     (with-handlers ([exn:fail? (lambda (_) (hasheq 'status "unknown"))])
+     (with-handlers ([exn:fail? (lambda (_) (with-handlers ([exn:fail? void]) (on-failure))
+                                              (hasheq 'status "unknown"))])
        (define token (token-cache-get! cache app-id secret))
        (define (upload a) (upload-image-material transport token (car a) (cadr a) (caddr a)))
        (define-values (cover-id cover-url) (upload cover))
@@ -66,6 +83,6 @@
               (regexp-replace* #px"attachment://([^\"']+)" html
                                (lambda (whole name) (hash-ref urls name))))
             (hash-set* article 'thumb_media_id cover-id 'content content)]))
+       (before-send)
        (define media-id (draft-add transport token prepared))
-       (confirm-immediate! conn key owner fingerprint media-id (clock))
-       (lookup-immediate conn key owner fingerprint))]))
+       (confirm media-id))]))
