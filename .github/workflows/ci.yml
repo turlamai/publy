@@ -131,3 +131,5 @@ jobs:
         run: node scripts/verify-racket-credential-interop.mjs
       - name: Verify Node and Racket draft identity interoperability
         run: node --experimental-strip-types scripts/verify-racket-draft-identity.mjs
+      - name: Verify Node and Racket Commerce recovery signing
+        run: node --experimental-strip-types scripts/verify-racket-recovery-interop.mjs
