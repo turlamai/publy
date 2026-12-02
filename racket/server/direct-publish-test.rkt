@@ -13,8 +13,6 @@
       (query-exec conn "INSERT INTO users VALUES('u','key',0)")
       (query-exec conn "CREATE TABLE accounts(name TEXT PRIMARY KEY,app_id TEXT,app_secret TEXT,owner_user_id TEXT)")
       (query-exec conn "INSERT INTO accounts VALUES('owned','app',?,'u')" (encrypt-credential secret "secret"))
-      (query-exec conn "CREATE TABLE hosted_identity_bindings(user_id TEXT PRIMARY KEY,subject_id TEXT UNIQUE)")
-      (query-exec conn "INSERT INTO hosted_identity_bindings VALUES('u','account-u')")
       (query-exec conn "CREATE TABLE immediate_publish_claims(request_key TEXT PRIMARY KEY,owner TEXT,fingerprint TEXT,state TEXT,media_id TEXT,completed_at INTEGER,account TEXT,title TEXT,created_at INTEGER)")
       (query-exec conn "CREATE TABLE hosted_quota_periods(subject TEXT,period_start INTEGER,period_end INTEGER,allowance INTEGER,PRIMARY KEY(subject,period_start))")
       (query-exec conn "CREATE TABLE hosted_quota_reservations(subject TEXT,request_id TEXT,fingerprint TEXT,period_start INTEGER,period_end INTEGER,state TEXT,attachment_bytes INTEGER,PRIMARY KEY(subject,request_id))")
@@ -36,7 +34,7 @@
               [else (error "unexpected fixture call")]))
       (define cache (make-token-cache transport))
       (define (admit user subject)
-        (and allowed? (equal? user "u") (equal? subject "account-u")
+        (and allowed? (equal? user "u") (equal? subject "u")
              (hasheq 'validFrom 0 'validUntil 100)))
       (define (request key)
         (hasheq 'account "owned" 'type "article" 'title "fixture" 'html "<p>fixture</p>"
