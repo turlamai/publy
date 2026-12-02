@@ -1,5 +1,6 @@
 #lang racket/base
-(require rackunit permit/issuer permit/envelope
+(require rackunit db permit/issuer permit/envelope
+         "server/direct-admission.rkt"
          "publy-direct-verifier.rkt")
 (define-values (private public) (generate-ed25519-keypair))
 (define trust (jsexpr->trust-store
@@ -37,3 +38,31 @@
 (check-false (canonical-utc-seconds "2026-11-23T00:00:00.000Z"))
 (check-equal? (- (canonical-utc-seconds "2026-11-23T00:00:30Z")
                  (canonical-utc-seconds "2026-11-23T00:00:00Z")) 30)
+
+;; Exercise the production admission adapter with a real signed synthetic
+;; Permit credential and an injected socket response, not a fake verifier.
+(define conn (sqlite3-connect #:database 'memory #:mode 'create))
+(dynamic-wind void
+ (lambda ()
+   (query-exec conn "CREATE TABLE hosted_entitlement_fences(subject TEXT,offer TEXT,entitlement_id TEXT,revision INTEGER,payload_sha256 TEXT,PRIMARY KEY(subject,offer))")
+   (define nonce (make-string 64 #\a))
+   (define reply (hasheq 'version 1 'nonce nonce 'buyer_id "buyer_synthetic"
+                        'decision "ALLOW" 'credential (hash-ref input 'credential)))
+   (define calls 0)
+   (define (socket req)
+     (set! calls (add1 calls))
+     (check-equal? req (hasheq 'version 1 'service_id "publy" 'buyer_id "buyer_synthetic" 'nonce nonce))
+     reply)
+   (define admit (make-direct-admission conn socket trust "publy" "product_synthetic" "issuer_synthetic"
+                  #:nonce (lambda () nonce)
+                  #:clock (lambda () (canonical-utc-seconds "2026-11-23T00:00:02Z"))))
+   (check-equal? (admit "buyer_synthetic" "different-recovery-subject")
+      (hasheq 'validFrom (* 1000 (canonical-utc-seconds "2026-11-01T00:00:00Z"))
+              'validUntil (* 1000 (canonical-utc-seconds "2026-12-01T00:00:00Z"))))
+   (check-equal? (query-value conn "SELECT COUNT(*) FROM hosted_entitlement_fences") 1)
+   (set! reply (hash-set reply 'decision "DENY"))
+   (check-false (admit "buyer_synthetic" #f))
+   (set! reply (hash-set (hash-set reply 'decision "ALLOW") 'nonce "wrong"))
+   (check-false (admit "buyer_synthetic" #f))
+   (check-equal? calls 3))
+ (lambda () (disconnect conn)))
