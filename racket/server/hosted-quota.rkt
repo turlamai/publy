@@ -7,6 +7,12 @@
 (define (valid-id? s) (and (string? s) (<= 1 (string-length s) 256)))
 (define (nat? n) (and (exact-nonnegative-integer? n) (<= n 9007199254740991)))
 (define (reject) (error 'hosted-quota "invalid quota request or transition"))
+;; The isolated writer owns this connection. Nested operations use a
+;; savepoint; only the outermost transaction requests the SQLite write lock.
+(define (with-quota-transaction conn proc)
+  (if (in-transaction? conn)
+      (call-with-transaction conn proc)
+      (call-with-transaction conn proc #:option 'immediate)))
 (define (reserve-hosted-quota! conn subject request fingerprint start end allowance now
                                #:attachment-bytes [size 0] #:max-active-bytes [max-size #f])
   (unless (and (valid-id? subject) (valid-id? request)
@@ -14,7 +20,7 @@
                (andmap nat? (list start end allowance now size))
                (<= start now) (< now end)
                (or (not max-size) (nat? max-size))) (reject))
-  (call-with-transaction conn
+  (with-quota-transaction conn
     (lambda ()
       (define old (query-maybe-row conn
         "SELECT fingerprint,period_start,period_end,state,attachment_bytes FROM hosted_quota_reservations WHERE subject=? AND request_id=?" subject request))
@@ -47,25 +53,22 @@
                 (query-exec conn "UPDATE hosted_quota_reservations SET state='reserved' WHERE subject=? AND request_id=?" subject request)
                 (query-exec conn "INSERT INTO hosted_quota_reservations(subject,request_id,fingerprint,period_start,period_end,state,attachment_bytes) VALUES(?,?,?,?,?,'reserved',?)"
                             subject request fingerprint start end size))
-            (hasheq 'status "reserved" 'state "reserved")])]))
-    #:option 'immediate))
+            (hasheq 'status "reserved" 'state "reserved")])])))
 (define (transition! conn subject request target allowed)
-  (call-with-transaction conn
+  (with-quota-transaction conn
     (lambda ()
       (define state (query-maybe-value conn "SELECT state FROM hosted_quota_reservations WHERE subject=? AND request_id=?" subject request))
       (unless (member state allowed) (reject))
       (unless (equal? state target)
         (query-exec conn "UPDATE hosted_quota_reservations SET state=? WHERE subject=? AND request_id=?" target subject request))
-      target)
-    #:option 'immediate))
+      target))
 (define (begin-hosted-send! conn subject request now)
   (unless (nat? now) (reject))
-  (call-with-transaction conn
+  (with-quota-transaction conn
     (lambda ()
       (query-exec conn "UPDATE hosted_quota_reservations SET state='sending' WHERE subject=? AND request_id=? AND state='reserved' AND period_start<=? AND period_end>?" subject request now now)
       (unless (= 1 (query-value conn "SELECT changes()")) (reject))
-      "sending")
-    #:option 'immediate))
+      "sending"))
 (define (mark-hosted-unknown! conn subject request)
   (transition! conn subject request "unknown" '("sending" "unknown")))
 (define (confirm-hosted-success! conn subject request)
