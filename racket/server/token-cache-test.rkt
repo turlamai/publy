@@ -1,0 +1,42 @@
+#lang racket/base
+(require rackunit racket/async-channel "token-cache.rkt")
+(module+ test
+  (define now 0)
+  (define calls 0)
+  (define reject? #f)
+  (define cache
+    (make-token-cache
+     (lambda (method url body)
+       (set! calls (add1 calls))
+       (if reject? (error "fixture unavailable")
+           (hasheq 'access_token (format "token-~a" calls) 'expires_in 7200)))
+     #:clock (lambda () now)))
+  (check-equal? (token-cache-get! cache "wx1" "secret1") "token-1")
+  (check-equal? (token-cache-get! cache "wx1" "secret1") "token-1")
+  (set! now 6600)
+  (check-equal? (token-cache-get! cache "wx1" "secret1") "token-2")
+  (check-equal? (token-cache-get! cache "wx1" "secret2") "token-3")
+  (token-cache-invalidate! cache "wx1" "token-2")
+  (check-equal? (token-cache-get! cache "wx1" "secret2") "token-3")
+  (token-cache-invalidate! cache "wx1" "token-3")
+  (check-equal? (token-cache-get! cache "wx1" "secret2") "token-4")
+  (check-equal? (token-cache-get! cache "wx2" "secret2") "token-5")
+  (set! reject? #t)
+  (check-exn exn:fail? (lambda () (token-cache-get! cache "wx1" "rotated")))
+  (set! reject? #f)
+  (check-equal? (token-cache-get! cache "wx1" "secret2") "token-7")
+  (define results (make-async-channel))
+  (define workers
+    (for/list ([i (in-range 12)])
+      (thread (lambda ()
+                (async-channel-put results
+                  (with-handlers ([exn:fail? (lambda (_) 'failed)])
+                    (token-cache-get! cache "wx3" "fixture")))))))
+  (for ([worker (in-list workers)]) (thread-wait worker))
+  (for ([i (in-range 12)]) (check-equal? (async-channel-get results) "token-8"))
+  (check-equal? calls 8)
+  (define short-cache
+    (make-token-cache (lambda args (set! now (+ now 10))
+                        (hasheq 'access_token "expired" 'expires_in 5))
+                      #:clock (lambda () now)))
+  (check-exn exn:fail? (lambda () (token-cache-get! short-cache "wx" "fixture"))))

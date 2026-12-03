@@ -1,0 +1,43 @@
+#lang racket/base
+(require racket/list racket/string racket/port openssl/sha1)
+(provide draft-idempotency-key)
+;; Preserve the exact v2 wire identity used by Node, browser and CLI.
+;; Reject malformed requests rather than coercing JSON values silently.
+(define (reject) (error 'draft-identity "invalid draft identity input"))
+(define (required obj field)
+  (define v (hash-ref obj field #f))
+  (unless (string? v) (reject))
+  v)
+(define (optional obj field)
+  (define v (hash-ref obj field 'null))
+  (cond [(eq? v 'null) ""] [(string? v) v] [else (reject)]))
+(define (flag obj field)
+  (cond [(not (hash-has-key? obj field)) "unset"]
+        [(eq? (hash-ref obj field) #t) "true"]
+        [(eq? (hash-ref obj field) #f) "false"]
+        [else (reject)]))
+(define (draft-idempotency-key request)
+  (unless (hash? request) (reject))
+  (define images (hash-ref request 'images '()))
+  (when (eq? images 'null) (set! images '()))
+  (unless (and (list? images) (andmap hash? images)) (reject))
+  (define out (open-output-bytes))
+  (define (field v)
+    (define b (string->bytes/utf-8 v))
+    (write-bytes (string->bytes/utf-8 (number->string (bytes-length b))) out)
+    (write-byte 58 out)
+    (write-bytes b out))
+  (field "publy-wechat-draft-v2")
+  (for ([k '(account type title)]) (field (required request k)))
+  (for ([k '(html cover coverMode author digest contentSourceUrl)]) (field (optional request k)))
+  (for ([k '(needOpenComment onlyFansCanComment)]) (field (flag request k)))
+  (field (optional request 'publishAt))
+  (field (number->string (length images)))
+  (for ([a (in-list images)])
+    (field (required a 'name))
+    (field (optional a 'contentType))
+    (field (required a 'data)))
+  (substring (bytes->hex-string (sha256-bytes (open-input-bytes (get-output-bytes out)))) 0 32))
+(module+ main
+  (require json)
+  (write-json (draft-idempotency-key (read-json))))

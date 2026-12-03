@@ -1,0 +1,41 @@
+services:
+  publy-fixture:
+    build: .
+    image: publy-racket-staging:local
+    network_mode: host
+    command: ["racket", "racket/server/fixture-runtime.rkt", "${PUBLY_FIXTURE_PORT:-18081}"]
+    environment:
+      PUBLY_FIXTURE_PORT: "${PUBLY_FIXTURE_PORT:-18081}"
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:$${PUBLY_FIXTURE_PORT}/health >/dev/null"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+  commerce-probe:
+    profiles: ["commerce"]
+    image: publy-racket-staging:local
+    network_mode: none
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - type: bind
+        source: ${COMMERCE_SOCKET_DIR:-/nonexistent/publy-staging-socket}
+        target: /commerce
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${COMMERCE_TRUST_FILE:-/nonexistent/publy-staging-trust.json}
+        target: /trust.json
+        read_only: true
+        bind:
+          create_host_path: false
+    command: ["racket", "racket/server/commerce-probe.rkt", "/commerce/${COMMERCE_SOCKET_NAME:-issuer.sock}", "/trust.json", "${COMMERCE_SERVICE_ID:-publy}", "${COMMERCE_PRODUCT_ID:-UNCONFIGURED}", "${COMMERCE_ISSUER:-UNCONFIGURED}", "${COMMERCE_TEST_BUYER:-UNCONFIGURED}"]
