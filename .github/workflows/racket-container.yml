@@ -26,6 +26,41 @@ jobs:
             curl -fsS -H 'x-api-key: fixture-admin' -H 'content-type: application/json' --data "$body" http://127.0.0.1:18081/v1/publish | jq -e '.mediaId == "fixture-draft-1"'
           done
           curl -fsS -H 'x-api-key: fixture-admin' http://127.0.0.1:18081/v1/publish-result/smoke | jq -e '.status == "confirmed" and .mediaId == "fixture-draft-1"'
+      - name: Verify actual Unix socket EOF framing across container boundary
+        run: |
+          set -eu
+          socket_dir=$(mktemp -d)
+          chmod 755 "$socket_dir"
+          python3 - "$socket_dir/issuer.sock" <<'PY' &
+          import json, os, socket, sys
+          path = sys.argv[1]
+          with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as server:
+              server.bind(path)
+              os.chmod(path, 0o666)  # Synthetic CI socket only.
+              server.listen(1)
+              server.settimeout(15)
+              with server.accept()[0] as conn:
+                  conn.settimeout(10)
+                  data = bytearray()
+                  while True:
+                      chunk = conn.recv(4096)
+                      if not chunk:
+                          break
+                      data.extend(chunk)
+                      assert len(data) <= 4096
+                  req = json.loads(data)
+                  assert req == {"version": 1, "buyer_id": "fixture"}
+                  conn.sendall(b'{"decision":"DENY"}')
+          PY
+          issuer_pid=$!
+          trap 'kill "$issuer_pid" 2>/dev/null || true; rm -rf "$socket_dir"' EXIT
+          for i in $(seq 1 50); do
+            test -S "$socket_dir/issuer.sock" && break
+            sleep 0.1
+          done
+          test -S "$socket_dir/issuer.sock"
+          docker run --rm --network none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges --mount "type=bind,src=$socket_dir,dst=/commerce,readonly" publy-racket-staging:local racket -e '(begin (require "racket/server/direct-socket.rkt") (unless (equal? ((make-direct-socket-client "/commerce/issuer.sock" #:timeout 5) (hasheq (quote version) 1 (quote buyer_id) "fixture")) (hasheq (quote decision) "DENY")) (error "Unix socket EOF framing failed")))'
+          wait "$issuer_pid"
       - name: Export tested staging image
         run: |
           docker save publy-racket-staging:local | gzip -1 > publy-racket-staging-linux-amd64.tar.gz
