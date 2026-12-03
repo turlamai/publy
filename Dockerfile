@@ -11,7 +11,7 @@ USER 10001:10001
 WORKDIR /app
 RUN raco pkg install --auto --batch --no-docs --name crypto-lib 'https://github.com/rmculpepper/crypto.git?path=crypto-lib#713eaaf45a5e6c55bd3e97a32b2a90f61ef13c4f'
 RUN git clone https://github.com/turlamai/permit.git /opt/deps/permit && git -C /opt/deps/permit checkout --detach bba48fd460de6602d1d62afe7644c0ebd2dd62e6 && raco pkg install --auto --batch --no-docs --name permit /opt/deps/permit
-RUN raco pkg install --skip-installed --auto --batch --no-docs unix-socket-lib
+# Full Racket 9.3 already includes unix-socket-lib in installation scope.
 COPY --chown=10001:10001 racket/ /app/racket/
 RUN raco make racket/server/fixture-runtime.rkt racket/server/commerce-probe.rkt && racket -e '(dynamic-require (quote racket/unix-socket) (quote unix-socket-connect))'
 EXPOSE 8081
