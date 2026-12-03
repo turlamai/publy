@@ -26,6 +26,21 @@ jobs:
             curl -fsS -H 'x-api-key: fixture-admin' -H 'content-type: application/json' --data "$body" http://127.0.0.1:18081/v1/publish | jq -e '.mediaId == "fixture-draft-1"'
           done
           curl -fsS -H 'x-api-key: fixture-admin' http://127.0.0.1:18081/v1/publish-result/smoke | jq -e '.status == "confirmed" and .mediaId == "fixture-draft-1"'
+      - name: Export tested staging image
+        run: |
+          docker save publy-racket-staging:local | gzip -1 > publy-racket-staging-linux-amd64.tar.gz
+          sha256sum publy-racket-staging-linux-amd64.tar.gz > publy-racket-staging-linux-amd64.tar.gz.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: publy-racket-staging-linux-amd64
+          path: |
+            publy-racket-staging-linux-amd64.tar.gz
+            publy-racket-staging-linux-amd64.tar.gz.sha256
+            compose.yaml
+            racket/server/CONTAINER.md
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
       - name: Collect service logs
         if: always()
         run: docker compose logs --no-color publy-fixture
