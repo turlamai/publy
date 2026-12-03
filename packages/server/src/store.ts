@@ -333,15 +333,31 @@ export class Store {
    * Caller must separately authenticate the Commerce customer, bind the
    * resulting subject through authenticated S2S, and enforce rate limits.
    * Never return user contact, key, or payment details to the caller.
-   * Enrollment is deliberately not performed here: missing hosted subject
-   * may indicate rollback and needs explicit migration eligibility checks. */
-  proveLegacyAccountControl(apiKey: string): string | null {
+   * Only the Direct deployment adapter may opt into enrollment of a legacy
+   * account after proving its current key. Existing subject mappings win. */
+  proveLegacyAccountControl(apiKey: string, enrollLegacy = false): string | null {
     if (typeof apiKey !== "string" || apiKey.length === 0 || apiKey.length > 512) return null;
     return this.transaction(() => {
       const user = this.findUserByKey(apiKey);
       if (!user || user.disabledAt !== 0) return null;
-      return this.resolveHostedSubject(user.id);
+      const subject = this.resolveHostedSubject(user.id);
+      if (subject || !enrollLegacy) return subject;
+      // Direct used the local user ID as its original billing subject. Derive
+      // a stable recovery alias without changing that ID or its paid rights.
+      const digest = crypto.createHash("sha256").update("publy-direct-recovery-v1\0" + user.id).digest("hex");
+      const alias = "publy_account_" + digest;
+      this.db.prepare("INSERT INTO hosted_identity_bindings(user_id, subject_id, created_at) VALUES (?, ?, ?)")
+        .run(user.id, alias, Date.now());
+      return alias;
     });
+  }
+
+  /** Look up a trusted recovery alias without scanning or exposing users. */
+  findRecoveryUserId(account: string): string | null {
+    const result = this.db.prepare(`SELECT b.user_id FROM hosted_identity_bindings b
+      JOIN users u ON u.id = b.user_id WHERE b.subject_id = ? AND u.disabled_at = 0`)
+      .get(account) as { user_id: string } | undefined;
+    return result?.user_id ?? null;
   }
 
   /** Internal lookup; an absent or disabled user cannot resolve a subject. */
@@ -413,10 +429,10 @@ export class Store {
     });
   }
 
-  pendingRecoveryAcknowledgements(limit = 100): { operationId: string; accountId: string }[] {
+  pendingRecoveryAcknowledgements(limit = 100, accountId?: string): { operationId: string; accountId: string }[] {
     if (!Number.isSafeInteger(limit) || limit < 1 || limit > 1000) throw new Error("RECOVERY_ACK_LIMIT");
     return (this.db.prepare(`SELECT operation_id, account_id FROM credential_recovery_ack_outbox
-      ORDER BY created_at, operation_id LIMIT ?`).all(limit) as {operation_id: string; account_id: string}[])
+      WHERE (? IS NULL OR account_id = ?) ORDER BY created_at, operation_id LIMIT ?`).all(accountId ?? null, accountId ?? null, limit) as {operation_id: string; account_id: string}[])
       .map(row => ({operationId: row.operation_id, accountId: row.account_id}));
   }
 

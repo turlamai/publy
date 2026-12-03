@@ -18,3 +18,17 @@
 迁移旧 `DynamicUser` 服务时，运行中的动态账户不等于持久账户。停止旧服务并备份静止数据后，建立固定的非特权 `publy` 系统账户，迁移旧私有状态目录并修正所有权，再切换新版单元；状态目录必须为 0700。
 
 可选即刻收直连模式参见[运维说明](../docs/nowpay-direct.zh-CN.md)。Publy 只读取受保护的本地套接字和公开验签信任，支付与 Permit 私钥归独立签发服务保管；安装成功不代表可以公开收费。
+
+### 可选的客户 API Key 恢复
+
+在同一 Unix 主机运行 Commerce OIDC 门户。将 `hostedRecovery` 配置为门户的内部
+HTTP origin、issuer、service ID、独立的恢复密钥文件 `secretFile`，并指定独立于 Publy
+Web 监听器的绝对 `socket` 路径。例如使用 `/run/publy-recovery/identity.sock`，其父目录
+由 Publy 拥有、权限为 `2750`，专用组仅含 Publy 和 Commerce 门户。由服务管理器随
+服务创建和清理目录，socket 权限为 `0660`。两个服务通过各自私有配置读取恢复密钥，
+与支付和签名密钥分开。公网反向代理不转发该 socket。
+
+Publy 用当前 API Key 核验旧账号归属。仅在 Direct 部署中，已证明归属且尚无映射的旧账号
+可获得稳定的恢复标识，原账务账号 ID 保留。绑定前丢失 Key 仍走运营人工核验。完成绑定后，
+每次重新认证可申请换 Key 一次。浏览器通过密文接收新 Key。首次交付中断后，重新登录并换发，
+第一次未收到的 Key 随后失效。

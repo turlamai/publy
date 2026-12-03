@@ -18,3 +18,23 @@ Secrets, provider payloads, account data, private backup paths and real deployme
 ## NowPay Direct optional hosted mode
 
 See [the Direct operator guide](../docs/nowpay-direct.md). The dedicated Commerce issuer owns provider and Permit private keys; Publy receives only a protected Unix socket and public verifier trust. Do not enable public purchasing merely because this package is installed.
+
+### Optional customer key recovery
+
+Run Commerce's OIDC portal on the same Unix host. Configure `hostedRecovery`
+with its private HTTP origin, issuer, service ID, recovery-only `secretFile`
+and an absolute `socket` path outside the Publy web listener. For example, use
+`/run/publy-recovery/identity.sock` in a directory owned by Publy with mode
+`2750` and a dedicated group limited to Publy and the Commerce portal. Have the
+service manager provision and clean up the directory with the service lifecycle.
+The resulting socket is mode `0660`. Give both services access to the recovery
+secret through their private configuration, independently of payment and
+signing secrets. Do not forward the socket through the public reverse proxy.
+
+Publy proves existing account control with the current API key. For Direct
+deployments only, verified legacy accounts without a mapping gain a stable
+recovery alias while retaining their original billing account ID. If a key is
+lost before linking, the existing operator-verified recovery path still applies.
+Once linked, Commerce can grant one replacement per fresh identity login. The
+new key only leaves Publy encrypted for the browser. After an interrupted
+delivery, sign in again to replace the undelivered key.

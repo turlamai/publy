@@ -8,6 +8,7 @@
 // issuance; /admin console for the operator. See docs/business.md.
 
 import crypto from "node:crypto";
+import { openRecoverySocket, type HostedRecoveryConfig } from "./recovery-socket.js";
 import { startRecoveryAcknowledgementWorker } from "./recovery-ack-worker.js";
 import fs from "node:fs";
 import os from "node:os";
@@ -80,7 +81,7 @@ export interface ServerConfig {
     enroll: boolean; fetcher?: typeof fetch;
   };
   /** Opt-in trusted recovery service configuration; separate from billing keys. */
-  hostedRecovery?: { origin: string; serviceId: string; secret: Uint8Array; issuer: string; intervalMs?: number };
+  hostedRecovery?: HostedRecoveryConfig;
   hostedDirect?: NowpayDirectConfig;
   payments?: {
     /** Old checkout is off by default. This opt-in permits only isolated tests. */
@@ -179,7 +180,7 @@ function loadHostedRecovery(raw: unknown): ServerConfig["hostedRecovery"] {
   if (raw === undefined) return undefined;
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("hostedRecovery must be an object");
   const value = raw as Record<string, unknown>;
-  const allowed = new Set(["origin", "serviceId", "issuer", "secretFile", "intervalMs"]);
+  const allowed = new Set(["origin", "serviceId", "issuer", "secretFile", "intervalMs", "socket"]);
   if (Object.keys(value).some(key => !allowed.has(key))) throw new Error("hostedRecovery contains unsupported fields");
   const text = (key: string): string => {
     const v = value[key];
@@ -200,7 +201,9 @@ function loadHostedRecovery(raw: unknown): ServerConfig["hostedRecovery"] {
   const intervalMs = value.intervalMs;
   if (intervalMs !== undefined && (typeof intervalMs !== "number" || !Number.isSafeInteger(intervalMs) || intervalMs < 100 || intervalMs > 300000))
     throw new Error("hostedRecovery.intervalMs must be between 100 and 300000");
-  return { origin: origin.origin, serviceId: text("serviceId"), issuer: text("issuer"), secret, intervalMs };
+  const socket = value.socket === undefined ? undefined : text("socket");
+  if (socket !== undefined && !path.isAbsolute(socket)) throw new Error("hostedRecovery.socket must be absolute");
+  return { origin: origin.origin, serviceId: text("serviceId"), issuer: text("issuer"), secret, intervalMs, socket };
 }
 
 function loadHostedDirect(raw: unknown): NowpayDirectConfig | undefined {
@@ -476,14 +479,17 @@ export function buildApp(config: ServerConfig) {
 
   const store = new Store(dataDir);
   if (config.secretKey) { store.setSecretKey(config.secretKey); store.migrateSecrets(); }
+  let recoverySocket: Awaited<ReturnType<typeof openRecoverySocket>> | undefined;
   let recoveryWorker: ReturnType<typeof startRecoveryAcknowledgementWorker> | undefined;
   if (config.hostedRecovery) {
     const recovery = config.hostedRecovery;
     app.addHook("onReady", async () => {
+      if (recovery.socket) recoverySocket = await openRecoverySocket(recovery, store, config.hostedDirect !== undefined);
       recoveryWorker = startRecoveryAcknowledgementWorker({ ...recovery, store });
     });
   }
   app.addHook("onClose", async () => {
+    await recoverySocket?.close();
     await recoveryWorker?.stop();
     store.close();
   });

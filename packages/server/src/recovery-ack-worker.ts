@@ -8,9 +8,9 @@ import type { Store } from "./store.js";
  */
 export async function flushRecoveryAcknowledgements(input: {
   store: Store; origin: string; serviceId: string; secret: Uint8Array;
-  issuer: string; limit?: number; transport?: typeof requestCredentialRecovery;
+  issuer: string; limit?: number; accountId?: string; transport?: typeof requestCredentialRecovery;
 }): Promise<{ attempted: number; confirmed: number; deferred: number }> {
-  const tasks = input.store.pendingRecoveryAcknowledgements(input.limit ?? 20);
+  const tasks = input.store.pendingRecoveryAcknowledgements(input.limit ?? 20, input.accountId);
   const transport = input.transport ?? requestCredentialRecovery;
   let confirmed = 0;
   for (const task of tasks) {
