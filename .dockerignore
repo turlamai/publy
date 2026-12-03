@@ -1,0 +1,10 @@
+**
+!Dockerfile
+!racket/
+!racket/**
+**/compiled/
+**/*.db
+**/*.sqlite*
+**/*.pem
+**/*.key
+**/.env*
