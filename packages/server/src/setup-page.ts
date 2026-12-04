@@ -43,9 +43,11 @@ const SETUP_JS = String.raw`
 })();`;
 
 /** Public shell only. Account data stays behind normal user-key authentication. */
-export function setupPage(publicIp?: string): string {
+export function setupPage(publicIp?: string, portalUrl?: string): string {
   const ip = publicIp && isIP(publicIp) ? publicIp : null;
   return SETUP_TEMPLATE.replace('__WEB_CSS__', () => WEB_CSS).replace('__WEB_JS__', () => WEB_JS)
     .replace('<strong id="egress-ip">__PUBLIC_IP__</strong>', () => `<strong id="egress-ip" data-available="${Boolean(ip)}">${ip ? escapeHtml(ip) : 'IP 未确认 / IP unavailable — contact the operator'}</strong>`)
+    .replace(/<p class="pw-muted" id="recovery-entry">.*?<\/p>/, (entry) =>
+      portalUrl ? entry.replaceAll('https://commerce.example/customer', () => escapeHtml(portalUrl)) : '')
     .replace('__SETUP_JS__', () => SETUP_JS);
 }

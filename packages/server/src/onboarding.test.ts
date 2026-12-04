@@ -54,3 +54,27 @@ test('setup shell is public but account data and binding remain authenticated an
     assert.equal(fs.readFileSync(path.join(dir,'history.jsonl'),'utf8').includes('fixture-good'),false);
   } finally {globalThis.fetch=originalFetch;await app.close();fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+
+test('recovery entry is opt-in and independent of checkout', { skip: process.platform === 'win32' }, async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pre-'));
+  const app = buildApp({ port: 0, apiKey: 'fixture-admin', accounts: [], dataDir: dir,
+    hostedRecovery: { origin: 'https://internal.example', socket: path.join(dir, 'recovery.sock'),
+      portalUrl: 'https://portal.example/customer', secret: Buffer.alloc(32), serviceId: 'fixture', issuer: 'fixture' } });
+  try {
+    for (const route of ['/setup', '/hosted']) {
+      const response = await app.inject(route);
+      assert.equal(response.statusCode, 200);
+      assert.equal(response.headers['cache-control'], 'no-store');
+      assert.match(response.body, /href="https:\/\/portal\.example\/customer" rel="noreferrer"/);
+      assert.doesNotMatch(response.body, /fixture-admin|internal\.example|commerce\.example/);
+    }
+    assert.doesNotMatch((await app.inject('/hosted')).body, /<form class="card" id="buy"/);
+    assert.match(hostedPurchasePage(true, undefined, true, undefined, 'https://portal.example/customer'), /id="recovery-entry"/);
+    assert.doesNotMatch(hostedPurchasePage(true, undefined, true), /id="recovery-entry"/);
+    assert.doesNotMatch(setupPage(), /id="recovery-entry"|commerce\.example/);
+  } finally {
+    await app.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

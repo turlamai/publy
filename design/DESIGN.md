@@ -215,3 +215,15 @@ download verifies the checksum. Installation remains a separate user action.
 预览和下载卡片在本机完成。公式在确认前转为 PNG 附件。桌面正式构建在配置
 验签公钥后显示更新入口，按签名清单选择当前系统安装包，用户明确下载后校验
 摘要，安装由用户单独操作。
+
+### Hosted account Key recovery entry
+
+The setup and purchase pages link to the operator-configured Commerce
+customer portal when the private recovery adapter is configured. Account
+linking needs the current Key. After linking, the customer can sign in and
+replace a lost Key. The link carries no account data or credentials.
+Legacy lost-key cases before linking go through operator verification.
+
+配置私有恢复服务后，连接页和购买页提供 Commerce 恢复门户入口。绑定时需要当前
+Key，已绑定的账号可以登录换发丢失的 Key。链接不携带账号数据或凭据。绑定前丢失
+Key 由运营者核验。

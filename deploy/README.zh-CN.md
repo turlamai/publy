@@ -32,3 +32,7 @@ Publy 用当前 API Key 核验旧账号归属。仅在 Direct 部署中，已证
 可获得稳定的恢复标识，原账务账号 ID 保留。绑定前丢失 Key 仍走运营人工核验。完成绑定后，
 每次重新认证可申请换 Key 一次。浏览器通过密文接收新 Key。首次交付中断后，重新登录并换发，
 第一次未收到的 Key 随后失效。
+
+如需在 `/setup` 和 `/hosted` 显示账户恢复入口，将 `hostedRecovery.portalUrl`
+设为公开的 HTTPS Commerce 门户地址，路径为 `/customer`。浏览器使用这个地址。
+`hostedRecovery.origin` 仍指向内部服务，用于兑换、核对和完成恢复授权。

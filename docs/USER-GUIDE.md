@@ -16,6 +16,9 @@ Follow the [step-by-step WeChat connection guide](wechat-setup.md): check offici
 
 The guide includes official entry links, credential sources, concrete actions, success criteria, and recovery for whitelist errors, a new computer, unknown outcomes and paid-but-inactive access. Public hosted purchasing is open: Personal ¥29 per calendar month, bought at the official connection page. Do not pay just to connect or reset AppSecret merely to follow the guide.
 
+### Replace a lost hosted API Key
+
+When your server shows **Open account recovery** on its setup page, follow it to link your account while you have the current Key. After linking, sign in to the same account to replace a lost Key. Save the replacement and update the Key in each client you use. If you lost the Key before linking, contact the operator privately for account verification.
 
 ## Platforms and installation
 

@@ -58,5 +58,17 @@ test("recovery config is opt-in and rejects unsafe origins, inline secrets and i
     assert.throws(() => load({ ...valid, secret: "inline" }), /unsupported fields/);
     assert.throws(() => load({ ...valid, intervalMs: 0 }), /intervalMs/);
     assert.throws(() => load({ ...valid, secretFile: "relative.key" }), /absolute/);
+    const socket = path.join(dir, "recovery.sock");
+    const portalUrl = "https://portal.example/customer";
+    assert.equal(load({ ...valid, socket, portalUrl })?.portalUrl, portalUrl);
+    assert.throws(() => load({ ...valid, portalUrl }), /requires hostedRecovery.socket/);
+    for (const unsafe of [
+      "http://portal.example/customer", "https://portal.example/", "https://a:99999/customer",
+      "https://user@portal.example/customer", "https://portal.example/customer?key=x",
+      "https://portal.example/customer#fragment", "https://portal.example/other/customer",
+      "https://portal.example\\foo/customer",
+    ]) {
+      assert.throws(() => load({ ...valid, socket, portalUrl: unsafe }), /hostedRecovery.portalUrl/);
+    }
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
