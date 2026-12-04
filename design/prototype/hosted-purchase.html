@@ -39,6 +39,7 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(-
     <input type="text" id="contact" name="contact" autocomplete="email" placeholder="you@example.com">
   </label>
   <label class="field">已有账户 API Key（用于恢复同一账户）<input type="password" id="existingKey" autocomplete="off"><button type="button" id="copy-key">复制 API Key 并妥善保存</button></label><button type="submit" id="pay">查看权益与购买入口</button>
+  <p class="small"><a href="https://commerce.example/customer" rel="noreferrer">打开账户恢复</a>。请趁当前 Key 还在时绑定账号。已绑定的账号可登录换发丢失的 Key。</p>
   <div id="msg" role="status" aria-live="polite"></div><section id="direct-result" hidden><p id="direct-state"></p><img id="direct-qr" alt="支付宝购买二维码" width="240" height="240"><p><button type="button" id="refresh">已完成付款，刷新权益</button></p></section>
 </form>
 <div class="card">

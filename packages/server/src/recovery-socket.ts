@@ -13,6 +13,7 @@ export interface HostedRecoveryConfig {
   issuer: string;
   intervalMs?: number;
   socket?: string;
+  portalUrl?: string;
 }
 
 function hasFields(input: unknown, fields: string): input is Record<string, unknown> {

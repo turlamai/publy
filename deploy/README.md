@@ -38,3 +38,8 @@ lost before linking, the existing operator-verified recovery path still applies.
 Once linked, Commerce can grant one replacement per fresh identity login. The
 new key only leaves Publy encrypted for the browser. After an interrupted
 delivery, sign in again to replace the undelivered key.
+
+To show the account recovery link on `/setup` and `/hosted`, set
+`hostedRecovery.portalUrl` to the public HTTPS Commerce portal at `/customer`.
+This is the browser URL. Keep `hostedRecovery.origin` as the private service
+origin for grant redemption, reconciliation and completion.

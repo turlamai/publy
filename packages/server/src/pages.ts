@@ -265,8 +265,8 @@ async function bindAccount() {
 /** Hosted purchase page. It is intentionally usable only when a Commerce
  * checkout is configured; the disabled state is explicit, never a fake pay
  * button. Payment confirmation still happens through Commerce/Permit. */
-export function hostedPurchasePage(available: boolean, publicUrl?: string, direct = false, supportContact?: string): string {
-  if (direct) return hostedDirectPurchasePage(available);
+export function hostedPurchasePage(available: boolean, publicUrl?: string, direct = false, supportContact?: string, portalUrl?: string): string {
+  if (direct && available) return hostedDirectPurchasePage(portalUrl, supportContact);
   const offers = (Object.entries(HOSTED_OFFERS) as Array<[HostedOfferId, (typeof HOSTED_OFFERS)[HostedOfferId]]>)
     .map(([id, offer], index) => `
       <label class="plan">
@@ -314,13 +314,13 @@ ${available ? `<div class="notice ok">支付通道已配置。付款成功后，
   `<div class="notice">支付通道正在接入，暂不可购买。本地排版/复制免费且无需注册；草稿投递可自托管——软件免费，但需自备带固定公网 IP 的服务器：<a href="https://publy.jrtx.site/start.html">开始使用</a>。</div>`}
 ${available ? `<form class="card" id="buy" >
   <div class="plans">${offers}</div>
-  <label class="field">联系方式（邮箱或手机号）——开户、对账，以及日后找回 API Key 的唯一凭据，请务必真实有效
+  <label class="field">联系方式（邮箱或手机号）用于开户和对账
     <input type="text" id="contact" name="contact" autocomplete="email" placeholder="you@example.com" required>
   </label>
   <label class="field">已有账户 API Key（仅续费/补购的老用户填写；首次开通请留空，付款前会自动开户并发给你新 Key）
     <input type="password" id="legacy-key" autocomplete="off" placeholder="首次开通无需填写">
   </label>
-  <div class="small" style="color:var(--text-3);margin:-6px 0 10px">API Key 只在开户时完整显示一次；丢失后凭开户时的联系方式联系运营者找回。首次开通请勿填写上方 Key。</div>
+  <div class="small" style="color:var(--text-3);margin:-6px 0 10px">API Key 只在开户时完整显示一次；请立即妥善保存。首次开通请勿填写上方 Key。</div>
   <button type="submit" id="pay">去支付宝付款</button>
   <div id="msg" role="status" aria-live="polite"></div>
 </form>` : ""}
@@ -335,15 +335,14 @@ ${available ? `<form class="card" id="buy" >
 </div>
 <div class="card">
   <strong>忘了 API Key？</strong>
+  ${hostedRecoveryEntry(portalUrl)}
   <p class="small" style="margin-top:8px">输入开户时的联系方式核对账户（只显示 Key 末 4 位和有效期，不会泄露完整 Key）：</p>
   <div style="display:flex;gap:8px;margin-top:8px">
     <input type="text" id="lk-contact" placeholder="开户时的邮箱 / 手机号" style="margin-top:0">
     <button type="button" id="lookup-status" style="margin-top:0;white-space:nowrap">核对账户</button>
   </div>
   <div id="lk-out" class="small" role="status" aria-live="polite" style="margin-top:10px"></div>
-  <p class="small" style="margin-top:12px;color:var(--kit-text-2)">${supportContact
-    ? `完整 Key 丢失后无法自助取回：用上面的联系方式<a href="mailto:${supportContact}">联系运营者</a>，核验后运营者会重置 Key（旧 Key 立即失效）并把新 Key 发给你。`
-    : `完整 Key 丢失后无法自助取回：重置 Key 需运营者核验后重置（旧 Key 立即失效）。请在 <a href="https://github.com/turlamai/publy/issues">GitHub 仓库提 issue</a> 或通过运营者公布的渠道申请。`}</p>
+  <p class="small" style="margin-top:12px;color:var(--kit-text-2)">${manualRecoveryGuidance(supportContact, portalUrl)}</p>
 </div>
 <p class="foot"><a href="/setup">连接公众号</a> · <a href="https://publy.jrtx.site/wechat.html?lang=zh">首次使用与恢复</a> · 运营者：Publy · <a href="https://github.com/turlamai/publy/blob/main/PRICING.md">定价与服务说明</a> · <a href="https://publy.jrtx.site/terms.html?lang=zh">服务条款</a> · <a href="https://publy.jrtx.site/privacy.html?lang=zh">隐私说明</a></p>
 </main>
@@ -389,13 +388,13 @@ if (form) form.addEventListener('submit', async function (event) {
     if (!apiKey) {
       var signup = await post('/v1/signup', { contact: contact });
       var account = await signup.json();
-      if (signup.status === 409) throw new Error('该联系方式已开户。续费请在上方「已有账户 API Key」填入原有 Key；Key 已丢失时，凭开户联系方式联系运营者找回。');
+      if (signup.status === 409) throw new Error('该联系方式已开户。续费请在上方「已有账户 API Key」填入原有 Key；Key 已丢失时，请查看下方的账户恢复说明。');
       if (!signup.ok) throw new Error(account.message || account.code || '开户失败');
       keyInput.type = 'text';
       keyInput.readOnly = true;
       keyInput.value = account.apiKey;
       button.disabled = false;
-      say('已为你开户并生成 API Key（上方输入框已明文显示）。请立即复制保存——丢失后需凭联系方式联系运营者找回；然后再点击付款。');
+      say('已为你开户并生成 API Key（上方输入框已明文显示）。请立即复制保存，再点击付款。');
       return;
     }
     var offer = form.querySelector('input[name=offer]:checked').value;
@@ -435,8 +434,20 @@ a{color:var(--green)}${WEB_CSS}</style><meta name="theme-color" content="#D97757
 <div class="result-actions">${ok ? '<a class="result-primary" href="/setup">连接公众号</a><a class="result-secondary" href="/hosted">查看账户与权益</a>' : '<a class="result-primary" href="/hosted">查看账户与权益</a>'}<a class="result-secondary" href="https://publy.jrtx.site/start.html">使用指南</a></div></main><script>${WEB_JS}</script></body></html>`;
 }
 
-function hostedDirectPurchasePage(available: boolean): string {
-  if (!available) return hostedPurchasePage(false);
+function hostedRecoveryEntry(portalUrl?: string): string {
+  return portalUrl
+    ? `<p class="small" id="recovery-entry"><a href="${escapeHtml(portalUrl)}" rel="noreferrer">打开账户恢复</a>。请趁当前 Key 还在时绑定账号。已绑定的账号可登录换发丢失的 Key。</p>`
+    : "";
+}
+
+function manualRecoveryGuidance(supportContact?: string, portalUrl?: string): string {
+  const action = supportContact
+    ? `<a href="mailto:${escapeHtml(supportContact)}">私下联系运营者</a>核验账号`
+    : "通过运营者公布的私下渠道申请账号核验";
+  return `${portalUrl ? "绑定前" : ""}丢失 Key，请${action}。`;
+}
+
+function hostedDirectPurchasePage(portalUrl?: string, supportContact?: string): string {
   return `<!doctype html><html lang="zh-CN" class="publy-web"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Publy 托管版 · ¥29/月</title>
@@ -472,6 +483,8 @@ ${WEB_CSS}
   </div>
   <button type="submit" id="pay">支付宝付款 · ¥29</button>
   <p class="small">付款确认后自动开通。刷新页面或换设备时，请用保存的 API Key 恢复。<a href="#" id="restore-toggle">已有账户？用 API Key 恢复</a></p>
+  ${hostedRecoveryEntry(portalUrl)}
+  ${portalUrl || supportContact ? `<p class="small">${manualRecoveryGuidance(supportContact, portalUrl)}</p>` : ""}
   <div id="msg" role="status" aria-live="polite"></div><section id="direct-result" hidden><p id="direct-state"></p><img id="direct-qr" alt="支付宝购买二维码" width="240" height="240"><p><button type="button" id="refresh">已完成付款，刷新权益</button></p><div id="onboarding-next" hidden><p>服务已开通。请先保存上方 API Key，再连接公众号。</p><a class="next-primary" href="/setup">连接我的公众号</a><p><a href="https://publy.jrtx.site/start.html?lang=zh">安装插件与使用指南</a></p></div></section>
 </form>
 <div class="card">

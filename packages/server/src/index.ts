@@ -180,7 +180,7 @@ function loadHostedRecovery(raw: unknown): ServerConfig["hostedRecovery"] {
   if (raw === undefined) return undefined;
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("hostedRecovery must be an object");
   const value = raw as Record<string, unknown>;
-  const allowed = new Set(["origin", "serviceId", "issuer", "secretFile", "intervalMs", "socket"]);
+  const allowed = new Set(["origin", "serviceId", "issuer", "secretFile", "intervalMs", "socket", "portalUrl"]);
   if (Object.keys(value).some(key => !allowed.has(key))) throw new Error("hostedRecovery contains unsupported fields");
   const text = (key: string): string => {
     const v = value[key];
@@ -203,7 +203,19 @@ function loadHostedRecovery(raw: unknown): ServerConfig["hostedRecovery"] {
     throw new Error("hostedRecovery.intervalMs must be between 100 and 300000");
   const socket = value.socket === undefined ? undefined : text("socket");
   if (socket !== undefined && !path.isAbsolute(socket)) throw new Error("hostedRecovery.socket must be absolute");
-  return { origin: origin.origin, serviceId: text("serviceId"), issuer: text("issuer"), secret, intervalMs, socket };
+  const portalUrl = recoveryPortalUrl(value.portalUrl, socket);
+  return { origin: origin.origin, serviceId: text("serviceId"), issuer: text("issuer"), secret, intervalMs, socket, portalUrl };
+}
+
+function recoveryPortalUrl(raw: unknown, socket?: string): string | undefined {
+  if (raw === undefined) return undefined;
+  if (!socket) throw new Error("hostedRecovery.portalUrl requires hostedRecovery.socket");
+  const error = "hostedRecovery.portalUrl must be an HTTPS customer portal ending in /customer";
+  if (typeof raw !== "string" || !/^https:\/\/[^/\\\s?#]+\/customer$/.test(raw) || !URL.canParse(raw)) throw new Error(error);
+  const url = new URL(raw);
+  if (url.protocol !== "https:" || url.pathname !== "/customer" || url.username || url.password)
+    throw new Error(error);
+  return url.href;
 }
 
 function loadHostedDirect(raw: unknown): NowpayDirectConfig | undefined {
@@ -454,6 +466,7 @@ export function buildApp(config: ServerConfig) {
         throw new Error("hostedRecovery requires independent service identity and secret");
     }
   }
+  const portalUrl = recoveryPortalUrl(config.hostedRecovery?.portalUrl, config.hostedRecovery?.socket);
   const legacyCheckoutEnabled = config.payments?.enableLegacyCheckout === true;
   // Money must not be taken unless the same deployment can verify and activate
   // the Permit entitlement. Both halves are required for the public flow.
@@ -827,11 +840,11 @@ export function buildApp(config: ServerConfig) {
     : reply.type("text/html").send(hostedResultPage("Publy", "公开托管尚未开放。已有账户可连接公众号，本地预览与自托管仍然免费。Public hosted subscriptions are not open; existing users can connect their account.", false)));
   app.get("/setup", async (_req, reply) => reply.header("cache-control", "no-store")
     .header("referrer-policy", "no-referrer").header("x-content-type-options", "nosniff")
-    .type("text/html").send(setupPage(config.publicIp)));
+    .type("text/html").send(setupPage(config.publicIp, portalUrl)));
   app.get("/admin", async (_req, reply) => reply.type("text/html").send(adminPage()));
   app.get("/hosted", async (_req, reply) => {
     reply.header("cache-control", "no-store");
-    return reply.type("text/html").send(hostedPurchasePage(hostedPurchaseEnabled, config.publicUrl, Boolean(config.hostedDirect), config.supportContact));
+    return reply.type("text/html").send(hostedPurchasePage(hostedPurchaseEnabled, config.publicUrl, Boolean(config.hostedDirect), config.supportContact, portalUrl));
   });
   app.get("/hosted/return", async (req, reply) => {
     reply.header("cache-control", "no-store");
