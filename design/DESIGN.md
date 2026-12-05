@@ -227,3 +227,8 @@ Legacy lost-key cases before linking go through operator verification.
 配置私有恢复服务后，连接页和购买页提供 Commerce 恢复门户入口。绑定时需要当前
 Key，已绑定的账号可以登录换发丢失的 Key。链接不携带账号数据或凭据。绑定前丢失
 Key 由运营者核验。
+
+
+### 2026-12-05 · Public website theme-control alignment
+
+Owner requested the same day/night control as jrtx.site. Static public website pages (home, hosted, start, API, guide, WeChat, privacy and terms) use the site-kit `.kit-icon-btn.kit-theme-toggle`, its 20×20 sun/moon SVG paths, and family.js as the sole theme handler. Preserve `publy-theme` and the existing separate language handlers; initialize the stored/system theme before paint. Product form resets must not override kit button geometry; keep the homepage and generated user pages aligned. The public web prototype CSS is the source of the compatibility styles and generated copies. Static pages only in this slice; separately hosted setup/checkout/admin controls remain unchanged, and the shared icon-visibility rule is a candidate for moving to the next family distribution. No payment or entitlement behavior changes. Browser/keyboard acceptance pending.
