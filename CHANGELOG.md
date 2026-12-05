@@ -1,5 +1,11 @@
 # Changelog
 
+## Server 0.2.7 — 2026-12-05
+
+- Add optional Commerce account recovery to the hosted setup and purchase pages.
+- Verify existing account control over a private socket and deliver replacement API keys encrypted for the browser.
+- Require a fresh sign-in after an interrupted delivery. A new replacement invalidates the undelivered key.
+
 ## Server 0.2.6 — 2026-11-28
 
 - The NowPay Direct checkout page (`hostedDirect` mode — what production actually serves on /hosted) gets the same family-kit treatment as the Commerce path: kit navigation, serif display headline, family accent buttons, dark-mode init. Page-state tests kept green by merging the theme init into the main script block.
