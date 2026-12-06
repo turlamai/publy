@@ -25,7 +25,7 @@
 @media(max-width:600px){ .publy-web .compact-plans,.publy-web .quick-steps{grid-template-columns:1fr} .publy-web .compact-plan p{min-height:0} .publy-web .compact-hero{padding-top:40px} .publy-web .compact-hero .kit-btn-row{flex-wrap:wrap} .publy-web .quick-steps{gap:14px} }
 /* Plan hierarchy (Cal.com/Supabase pattern): the hosted plan is the featured
    card — accent border, badge, filled CTA; free formatting stays quiet. */
-.publy-web .compact-plans { grid-template-columns: 1.15fr 1fr; }
+.publy-web .compact-plans { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
 .publy-web .compact-plan--featured { border: 1.5px solid var(--kit-accent); box-shadow: var(--kit-shadow-lift); position: relative; }
 .publy-web .plan-badge { position: absolute; top: -12px; right: 18px; background: var(--kit-accent); color: var(--kit-on-accent); font-size: 12px; font-weight: 600; padding: 3px 12px; border-radius: 999px; letter-spacing: .02em; }
 .publy-web .plan-cta { display: inline-block; margin-top: 12px; background: var(--kit-accent); color: var(--kit-on-accent); border: 1px solid var(--kit-accent); border-radius: 999px; padding: 9px 18px; font-weight: 600; text-decoration: none; transition: background .15s; }
@@ -35,3 +35,11 @@
 .publy-web .compact-plan--quiet .plan-price { color: var(--kit-text-2); }
 .publy-web .compact-plan--quiet h2 { color: var(--kit-text-2); }
 @media(max-width:600px){ .publy-web .plan-badge{ right: 14px; } }
+
+/* Keep the narrow layout after the featured-plan overrides. */
+@media (max-width: 600px) {
+    .publy-web .compact-plans { grid-template-columns: minmax(0, 1fr); }
+    .publy-web .compact-plan { min-width: 0; overflow-wrap: anywhere; }
+    .publy-web .compact-plan h2 > .plan-price { min-width: 0; }
+    .publy-web .plan-badge { max-width: calc(100% - 28px); white-space: normal; }
+}

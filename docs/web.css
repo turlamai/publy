@@ -27,7 +27,7 @@ html.publy-web {
 .publy-web *{box-sizing:border-box}.publy-web body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 var(--sans);letter-spacing:normal}
 .publy-web a{color:var(--green)}.publy-web h1,.publy-web h2,.publy-web h3{font-family:var(--sans);letter-spacing:normal;overflow-wrap:anywhere}
 .publy-web [hidden]{display:none!important}.publy-web :focus-visible{outline:2px solid var(--kit-accent);outline-offset:4px}
-.publy-web button,.publy-web input,.publy-web select{font:inherit;min-height:44px;border-radius:8px}
+.publy-web button:where(:not(.kit-icon-btn,.kit-lang-btn,.kit-lang-menu button)),.publy-web input,.publy-web select{font:inherit;min-height:44px;border-radius:8px}
 .publy-web button{cursor:pointer}.publy-web button:disabled{cursor:not-allowed;opacity:.6}
 .publy-web input,.publy-web select{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:10px 12px;max-width:100%;width:100%}
 .publy-web .pw-wrap button,.publy-web .wrap button,.publy-web .btn.primary{background:var(--kit-accent);color:var(--on-accent);border:1px solid var(--kit-accent);padding:10px 16px}.publy-web .pw-wrap button:hover,.publy-web .wrap button:hover,.publy-web .btn.primary:hover{background:var(--kit-accent-hover);border-color:var(--kit-accent-hover)}
@@ -90,3 +90,10 @@ html.publy-web[data-theme="dark"]{--kit-accent:#E08A6B;--kit-accent-hover:#E89E8
 .publy-web .langs button{background:transparent;color:var(--muted);border:0;border-radius:999px;min-height:32px;padding:4px 12px;font-size:12.5px}
 .publy-web .pw-actions [data-switch]{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;min-height:36px;padding:2px 12px;font-size:12.5px}
 .publy-web .pw-actions [data-switch][aria-pressed="true"]{background:var(--kit-accent);color:var(--on-accent);border-color:var(--kit-accent)}
+
+/* Static family navigation: keep form control resets and local contrast tokens
+   out of the shared navigation chrome. Icon geometry comes from family.css. */
+html.publy-web .kit-nav{--kit-border:rgba(32,27,22,.12);--kit-border-strong:rgba(32,27,22,.24);--kit-surface:#F3EFE9}
+html.publy-web[data-theme="dark"] .kit-nav{--kit-border:rgba(241,236,229,.13);--kit-border-strong:rgba(241,236,229,.26);--kit-surface:#262019}
+html.publy-web[data-theme="light"] .kit-theme-toggle .kit-icon-moon,
+html.publy-web[data-theme="dark"] .kit-theme-toggle .kit-icon-sun{display:none}
