@@ -4,7 +4,7 @@ import path from "node:path";
 import Fastify, { type FastifyError } from "fastify";
 import { executeCredentialRecovery } from "./credential-recovery.js";
 import { flushRecoveryAcknowledgements } from "./recovery-ack-worker.js";
-import type { Store } from "./store.js";
+import type { Store, UserRow } from "./store.js";
 
 export interface HostedRecoveryConfig {
   origin: string;
@@ -14,6 +14,7 @@ export interface HostedRecoveryConfig {
   intervalMs?: number;
   socket?: string;
   portalUrl?: string;
+  emailPurchase?: boolean;
 }
 
 function hasFields(input: unknown, fields: string): input is Record<string, unknown> {
@@ -30,7 +31,8 @@ function validateSocketDirectory(socket: string): void {
 
 /** The filesystem ACL is the inbound authorization boundary. Keep the socket
  * separate from the public Fastify listener and grant access only to Commerce. */
-export async function openRecoverySocket(config: HostedRecoveryConfig, store: Store, enrollLegacyDirect: boolean) {
+export async function openRecoverySocket(config: HostedRecoveryConfig, store: Store, enrollLegacyDirect: boolean,
+                                         hostedStatus?: (user: UserRow) => Promise<object | null>) {
   const socket = config.socket;
   if (!socket) throw new Error("RECOVERY_SOCKET_REQUIRED");
   validateSocketDirectory(socket);
@@ -45,6 +47,23 @@ export async function openRecoverySocket(config: HostedRecoveryConfig, store: St
     const account = store.proveLegacyAccountControl(req.body.credential, enrollLegacyDirect);
     return account ? { account } : reply.code(403).send({});
   });
+  if (hostedStatus) {
+    app.post("/enroll", async (req, reply) => {
+      if (!hasFields(req.body, "customer") || typeof req.body.customer !== "string" ||
+          !/^cus_[a-f0-9]{64}$/.test(req.body.customer)) return reply.code(400).send({});
+      const account = store.enrollHostedCustomer(req.body.customer);
+      return account ? { account } : reply.code(403).send({});
+    });
+    app.post("/hosted-status", async (req, reply) => {
+      if (!hasFields(req.body, "account") || typeof req.body.account !== "string" ||
+          !/^publy_account_[a-f0-9]{64}$/.test(req.body.account)) return reply.code(400).send({});
+      const id = store.findRecoveryUserId(req.body.account);
+      const user = id && store.findUserById(id);
+      if (!user) return reply.code(403).send({});
+      const result = await hostedStatus(user);
+      return result ?? reply.code(503).send({});
+    });
+  }
   app.post("/deliver", async (req, reply) => {
     const body = req.body;
     if (!hasFields(body, "account,grant,operation,recipient") ||

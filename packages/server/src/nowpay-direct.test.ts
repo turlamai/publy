@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import net from "node:net";
+import http from "node:http";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -76,6 +77,59 @@ test("Direct uses only authenticated user IDs, restores accounts after restart a
     assert.equal((await app.inject({ method: "POST", url: "/v1/hosted/checkout", headers, payload: { offer: "publy-studio-annual", requestId: "request_synthetic" } })).statusCode, 409);
     const page = (await app.inject("/hosted")).body;
     assert.match(page, /¥29/); assert.doesNotMatch(page, /publy-studio|publy-personal-annual/);
+  } finally { await app.close(); await f.close(); }
+});
+
+test("Email purchase keeps checkout and active entitlement on the verified buyer without a key", unixIssuerOnly, async () => {
+  const f = await fixture();
+  const socket = path.join(f.dir, "recovery.sock");
+  const portalUrl = "https://account.example.test/customer";
+  const config: ServerConfig = { port: 0, apiKey: "admin", accounts: [], dataDir: f.dir,
+    publicUrl: "https://publy.example.test", secretKey: "a".repeat(64), hostedDirect: f.direct,
+    hostedRecovery: { origin: "http://127.0.0.1:1", serviceId: "recovery", issuer: "recovery_fixture",
+      secret: Buffer.alloc(32, 1), socket, portalUrl, emailPurchase: true } };
+  const app = buildApp(config);
+  function post(route: string, payload: object): Promise<{ status: number; body: Record<string, unknown> }> {
+    return new Promise((resolve, reject) => {
+      const request = http.request({ socketPath: socket, agent: false, method: "POST", path: route,
+        headers: { "content-type": "application/json" } }, response => {
+        let body = "";
+        response.setEncoding("utf8");
+        response.on("data", chunk => body += chunk);
+        response.on("end", () => resolve({ status: response.statusCode!, body: JSON.parse(body) }));
+        response.on("error", reject);
+      });
+      request.on("error", reject);
+      request.end(JSON.stringify(payload));
+    });
+  }
+  try {
+    await app.ready();
+    const entry = await app.inject("/hosted");
+    assert.equal(entry.statusCode, 303);
+    assert.equal(entry.headers.location, portalUrl);
+    assert.match((await app.inject("/setup")).body, /https:\/\/account\.example\.test\/customer/);
+    const signup = await app.inject({ method: "POST", url: "/v1/signup", payload: { contact: "buyer@example.test" } });
+    assert.equal(signup.statusCode, 410);
+    assert.deepEqual(signup.json(), { code: "USE_CUSTOMER_PORTAL", portalUrl });
+    assert.equal((await app.inject({ method: "POST", url: "/v1/hosted/status", payload: {} })).statusCode, 401);
+    const enrollment = await post("/enroll", { customer: "cus_" + "a".repeat(64) });
+    assert.equal(enrollment.status, 200);
+    assert.deepEqual(Object.keys(enrollment.body), ["account"]);
+    const account = enrollment.body.account;
+    const checkout = await post("/hosted-status", { account });
+    assert.equal(checkout.status, 200);
+    assert.equal(checkout.body.status, "purchase-required");
+    assert.match(String(checkout.body.qrDataUrl), /^data:image\/png;base64,/);
+    const buyer = f.buyers.at(-1);
+    assert.ok(buyer);
+    f.setDecision("ALLOW");
+    const active = await post("/hosted-status", { account });
+    assert.equal(active.status, 200);
+    assert.equal(active.body.status, "active");
+    assert.equal(active.body.setupUrl, "https://publy.example.test/setup");
+    assert.equal(active.body.purchaseUrl, undefined);
+    assert.equal(f.buyers.at(-1), buyer);
   } finally { await app.close(); await f.close(); }
 });
 

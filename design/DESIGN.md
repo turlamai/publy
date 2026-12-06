@@ -216,6 +216,12 @@ download verifies the checksum. Installation remains a separate user action.
 验签公钥后显示更新入口，按签名清单选择当前系统安装包，用户明确下载后校验
 摘要，安装由用户单独操作。
 
+### Email-first hosted purchase
+
+When the hosted identity flow is enabled, the purchase page offers one email sign-in action. A verified identity opens the same hosted account for purchase, renewal and key replacement. Purchases still require a current provider decision. Key delivery stays encrypted to the browser. An existing account can be linked by proving possession of its current key. Email text alone does not claim an existing account.
+
+启用邮箱身份流程后，购买页只提供一个邮箱登录入口。同一个已验证身份用于开通、续费和换发 Key。购买仍以支付服务核验的当前权益为准，Key 仍在浏览器解密。已有账户可以用当前 Key 补绑。邮箱地址本身不证明旧账户归属。
+
 ### Hosted account Key recovery entry
 
 The setup and purchase pages link to the operator-configured Commerce

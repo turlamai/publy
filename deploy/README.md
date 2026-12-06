@@ -43,3 +43,24 @@ To show the account recovery link on `/setup` and `/hosted`, set
 `hostedRecovery.portalUrl` to the public HTTPS Commerce portal at `/customer`.
 This is the browser URL. Keep `hostedRecovery.origin` as the private service
 origin for grant redemption, reconciliation and completion.
+
+### Email-first hosted purchase
+
+For NowPay Direct deployments, enable the Commerce portal's verified-email
+mode first. Then set `hostedRecovery.emailPurchase` to `true` on Publy and
+configure `hostedRecovery.portalUrl` and the HTTPS `publicUrl`. The flag
+redirects `/hosted` to the portal and disables anonymous `/v1/signup`.
+`/setup` retains its Key field and links to the same portal.
+
+A customer verifies their email, opens a Publy account and pays in Alipay.
+After refreshing access in the portal they can see the paid period, claim an
+API key and open setup. Renewal uses the same account and price. If payment or
+signed entitlement is pending, the customer can refresh the same account.
+Publy receives an opaque customer ID over the private socket and persists a
+stable billing account. It receives neither the email address nor identity
+tokens. Paid access still requires verified Permit admission.
+
+Customers who already have an API key can link their original account before
+buying. Backup and restore the Commerce and Publy databases as a pair. Test a
+new and returning identity, pending and active entitlements, and interruption
+after key rotation in staging before enabling the redirect.

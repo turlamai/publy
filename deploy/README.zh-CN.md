@@ -36,3 +36,18 @@ Publy 用当前 API Key 核验旧账号归属。仅在 Direct 部署中，已证
 如需在 `/setup` 和 `/hosted` 显示账户恢复入口，将 `hostedRecovery.portalUrl`
 设为公开的 HTTPS Commerce 门户地址，路径为 `/customer`。浏览器使用这个地址。
 `hostedRecovery.origin` 仍指向内部服务，用于兑换、核对和完成恢复授权。
+
+### 邮箱开通托管
+
+在使用 NowPay Direct 的部署中，先启用 Commerce 门户的已验证邮箱模式，再将
+Publy 的 `hostedRecovery.emailPurchase` 设为 `true`，同时配置
+`hostedRecovery.portalUrl` 和 HTTPS `publicUrl`。启用后，`/hosted`
+跳转到账户门户，匿名 `/v1/signup` 关闭。`/setup` 保留填写 Key 的入口，并链接到同一个门户。
+
+用户验证邮箱后开通 Publy 账户，再用支付宝付款。返回门户刷新权益后，可查看有效期、
+领取 API Key 和打开公众号连接页。续费沿用同一个账户。支付或已签名权益仍在处理时，
+用户可以回到该账户刷新。Publy 通过私有 socket 接收不透明的客户标识并固定账务账号，
+邮箱地址和身份令牌留在身份服务侧。付费能力仍由 Publy 验证 Permit 凭证后开放。
+
+已有 Key 的用户可以先关联原账户，再购买。Commerce 与 Publy 数据库一起备份和恢复。
+切换入口前，在 staging 验证首次与再次登录、待确认和已生效权益，以及换 Key 后交付中断的恢复。
