@@ -1,6 +1,6 @@
 # Publy
 
-Editor-independent Markdown-to-WeChat draft publishing: local rendering and preflight, an Obsidian integration, and a self-hosted delivery service. Hosted subscriptions and a universal installer are not yet available.
+Editor-independent Markdown-to-WeChat draft publishing: local rendering and preflight, an Obsidian integration, and a self-hosted delivery service. A free browser workbench and optional hosted draft delivery are available.
 
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE) ![status](https://img.shields.io/badge/status-pipeline%20implemented-blue)
 
@@ -14,7 +14,7 @@ Editor-independent Markdown-to-WeChat draft publishing: local rendering and pref
 
 Compliance: Publy only uses official WeChat MP APIs. No account simulation, no browser automation.
 
-Status: local rendering and delivery components exist; public hosted onboarding and commercial operation are not open. **Obsidian community-directory publication has not been verified**; the 0.8.7 GitHub Release is published, but a Community Directory listing and the directory-install acceptance do not exist yet. See [directory release readiness](docs/obsidian-submission.md) and [official-install blocker](https://github.com/turlamai/publy/issues/12).
+Status: the free browser workbench and hosted checkout are available. **Obsidian community-directory publication has not been verified**; the 0.8.7 GitHub Release is published, but a Community Directory listing and the directory-install acceptance do not exist yet. See [directory release readiness](docs/obsidian-submission.md) and [official-install blocker](https://github.com/turlamai/publy/issues/12).
 
 **Use any Markdown file:** [English workflow and acceptance criteria](docs/editor-workflows.md) · [中文](docs/editor-workflows.zh-CN.md). Obsidian is optional; Publy does not require a particular editor. Obsidian still requires real clean-machine acceptance.
 
@@ -22,14 +22,15 @@ Status: local rendering and delivery components exist; public hosted onboarding 
 
 ## Start here
 
-CLI, default themes, Obsidian and self-hosting remain free under their existing licences. Public hosted subscriptions are not open; there is no unlimited plan for sale.
+CLI, default themes, Obsidian and self-hosting remain free under their existing licences. Hosted Personal costs ¥29 per calendar month, with manual renewal.
 
 | Path | Time | You need |
 | --- | --- | --- |
+| [Browser workbench](https://publy-api.jrtx.site/workbench/) | Right away | A browser and Markdown. No account for formatting and copy. |
 | [Obsidian plugin](https://publy.jrtx.site/start.html) | ~5 min | Obsidian desktop 1.5+; a server only for draft delivery |
 | [CLI + official skill](https://publy.jrtx.site/start.html) | ~10 min | Node 22+ and pnpm (source build; no signed installer yet) |
 | [Self-host the server](https://publy.jrtx.site/start.html) | ~20 min | Linux, Node 22/24, a WeChat Official Account |
-| [Hosted service](https://publy.jrtx.site/hosted.html) | — | Private pilot; not for sale, no checkout |
+| [Hosted service](https://publy.jrtx.site/hosted.html) | — | Verify your email and connect an Official Account with draft API access |
 
 The [API guide](https://publy.jrtx.site/api.html) covers authentication, draft creation, unknown-result reconciliation and scheduled jobs. A server needs a stable outbound IP and the account’s actual official API permissions.
 

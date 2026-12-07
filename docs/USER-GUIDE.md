@@ -12,6 +12,8 @@ The development plugin embeds its rendering assets in `main.js`. Three-file offl
 
 ## First use without server knowledge
 
+Open the [free browser workbench](https://publy-api.jrtx.site/workbench/) to paste or open Markdown, review the layout and copy it into the WeChat editor. To deliver directly, choose **Send to WeChat drafts with Publy**, verify your email and open hosted delivery. Connect the Official Account, then use the new Publy Key in the workbench to select the account, review and confirm the draft.
+
 Follow the [step-by-step WeChat connection guide](wechat-setup.md): check official API permissions → open your service’s `/setup` → copy its egress IP → add the **API IP whitelist** in the official WeChat console → check and connect → configure Obsidian with the service root URL and Publy Key → explicitly approve one test draft and inspect it in WeChat.
 
 The guide includes official entry links, credential sources, concrete actions, success criteria, and recovery for whitelist errors, a new computer, unknown outcomes and paid-but-inactive access. Public hosted purchasing is open: Personal ¥29 per calendar month, bought at the official connection page. Do not pay just to connect or reset AppSecret merely to follow the guide.
@@ -22,7 +24,7 @@ When your server shows **Open account recovery** on its setup page, follow it to
 
 ## Platforms and installation
 
-Use the developer CLI or the Obsidian plugin. Published release assets currently include the Obsidian plugin. A server needs stable outbound IP and the account’s actual official API permissions. The development server binds to loopback by default; use a protected HTTPS reverse proxy for remote access. If upgrading a direct network listener, adjust access or explicitly set `host`.
+Use the browser workbench, the developer CLI or the Obsidian plugin. Published release assets currently include the Obsidian plugin. A server needs stable outbound IP and the account’s actual official API permissions. The development server binds to loopback by default; use a protected HTTPS reverse proxy for remote access. If upgrading a direct network listener, adjust access or explicitly set `host`.
 
 Source builds require Node.js 22+, pnpm and Git; follow the [developer installation and setup](guide.md). Release assets do not constitute a deployed service.
 
