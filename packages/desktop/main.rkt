@@ -13,10 +13,14 @@
     (printf "Publy ~a bundle is ready\n" app-version)
     (exit 0))
   (run-app #:public-dir public
-           #:api (append (make-draft-routes (default-recovery-path)) (make-update-routes))
+           #:api (append (make-draft-routes (default-recovery-path)) (make-update-routes) (make-system-routes))
            #:transport 'native
            #:max-body-size (* 32 1024 1024)
-           #:capability (make-capability "publy-workbench" (cons 'update:use draft-permissions))
+           #:capability (make-capability "publy-workbench" (append
+                         draft-permissions
+                         (list 'update:use
+                               (url-permission 'opener:open-url
+                                               #:allow '("https://account.jrtx.site/customer/login")))))
            #:title "Publy"
            #:width 1120
            #:height 800
