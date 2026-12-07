@@ -1,45 +1,47 @@
-/* Compact customer journey. Family tokens and navigation remain in site-kit. */
-.publy-web .compact-hero { padding: clamp(48px, 8vw, 88px) 0 36px; text-align:center; }
-.publy-web .compact-hero h1 { max-width: 900px; margin: 0 auto; font-size: clamp(2rem, 5vw, 3.8rem); line-height:1.18; letter-spacing:-.035em; }
-.publy-web .compact-hero .kit-lead { max-width: 44rem; margin: 18px auto 0; font-size: clamp(1rem, 2vw, 1.15rem); }
-.publy-web .compact-hero .kit-btn-row { justify-content:center; margin-top:24px; }
-.publy-web .hero-account { margin-top:14px; font-size:14px; }
-.publy-web .compact-plans { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; max-width:840px; padding-block: 20px 30px; }
-.publy-web .compact-plan { border:1px solid var(--kit-border); background:var(--kit-bg-elevated); border-radius:var(--kit-radius-m, 14px); padding:24px; }
-.publy-web .compact-plan h2 { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px; font-size:1.2rem; }
-.publy-web .compact-plan h2>.plan-price { font-size:1.8rem; font-weight:600; }
-.publy-web .compact-plan h2 small { font-size:.75rem; font-weight:400; color:var(--kit-text-2); }
-.publy-web .compact-plan p { margin:12px 0; color:var(--kit-text-2); min-height:3em; }
-.publy-web .compact-plan a { font-weight:600; }
-.publy-web .compact-steps { max-width:840px; padding-block:20px 46px; }
-.publy-web .compact-steps>h2 { text-align:center; font-size:1.35rem; margin-bottom:22px; }
-.publy-web .quick-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
-.publy-web .quick-steps>div { display:flex; gap:10px; align-items:flex-start; }
-.publy-web .step-number { flex:none; width:28px; height:28px; display:grid; place-items:center; border-radius:50%; background:var(--kit-accent-soft); color:var(--kit-accent-strong); font-weight:600; }
-.publy-web .quick-steps h3 { font-size:1rem; line-height:1.5; }
-.publy-web .quick-steps p,.publy-web .quick-note { color:var(--kit-text-2); font-size:13px; }
-.publy-web .quick-note { margin:24px 0 0; text-align:center; }
-.publy-web .quick-note a { text-decoration:underline; }
-.publy-web .compact-footer { padding:20px 0; }
-.publy-web .compact-footer-links { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px 20px; font-size:13px; }
-@media(max-width:600px){ .publy-web .compact-plans,.publy-web .quick-steps{grid-template-columns:1fr} .publy-web .compact-plan p{min-height:0} .publy-web .compact-hero{padding-top:40px} .publy-web .compact-hero .kit-btn-row{flex-wrap:wrap} .publy-web .quick-steps{gap:14px} }
-/* Plan hierarchy (Cal.com/Supabase pattern): the hosted plan is the featured
-   card — accent border, badge, filled CTA; free formatting stays quiet. */
-.publy-web .compact-plans { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
-.publy-web .compact-plan--featured { border: 1.5px solid var(--kit-accent); box-shadow: var(--kit-shadow-lift); position: relative; }
-.publy-web .plan-badge { position: absolute; top: -12px; right: 18px; background: var(--kit-accent); color: var(--kit-on-accent); font-size: 12px; font-weight: 600; padding: 3px 12px; border-radius: 999px; letter-spacing: .02em; }
-.publy-web .plan-cta { display: inline-block; margin-top: 12px; background: var(--kit-accent); color: var(--kit-on-accent); border: 1px solid var(--kit-accent); border-radius: 999px; padding: 9px 18px; font-weight: 600; text-decoration: none; transition: background .15s; }
-.publy-web .plan-cta:hover { background: var(--kit-accent-hover); border-color: var(--kit-accent-hover); text-decoration: none; }
-.publy-web .plan-cta--ghost { background: transparent; color: var(--kit-text); border-color: var(--kit-border); font-weight: 500; }
-.publy-web .plan-cta--ghost:hover { background: transparent; border-color: var(--kit-border-strong); color: var(--kit-text); }
-.publy-web .compact-plan--quiet .plan-price { color: var(--kit-text-2); }
-.publy-web .compact-plan--quiet h2 { color: var(--kit-text-2); }
-@media(max-width:600px){ .publy-web .plan-badge{ right: 14px; } }
+/* The homepage explains one workflow before presenting the delivery choices. */
+.publy-web .compact-hero { padding: clamp(40px, 7vw, 78px) 0 34px; text-align: center; }
+.publy-web .compact-hero h1 { margin: 0 auto; max-width: 920px; font-size: clamp(2rem, 5vw, 3.8rem); line-height: 1.16; letter-spacing: -.025em; }
+.publy-web .compact-hero .kit-lead { max-width: 46rem; margin: 18px auto 0; font-size: clamp(1rem, 2vw, 1.15rem); }
 
-/* Keep the narrow layout after the featured-plan overrides. */
-@media (max-width: 600px) {
-    .publy-web .compact-plans { grid-template-columns: minmax(0, 1fr); }
-    .publy-web .compact-plan { min-width: 0; overflow-wrap: anywhere; }
-    .publy-web .compact-plan h2 > .plan-price { min-width: 0; }
-    .publy-web .plan-badge { max-width: calc(100% - 28px); white-space: normal; }
+.publy-web .journey, .publy-web .journey-options { max-width: 1000px; }
+.publy-web .journey figcaption { text-align: center; color: var(--kit-text-2); font-size: .875rem; margin-bottom: 14px; }
+.publy-web .journey-cards { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin: 0; padding: 0; }
+.publy-web .journey-card { min-width: 0; position: relative; padding: 14px 16px 18px; border: 1px solid var(--kit-border); border-radius: var(--kit-radius-m, 14px); background: var(--kit-bg-elevated); }
+.publy-web .journey-card:not(:last-child)::after { content: "→"; color: var(--kit-text-2); position: absolute; top: 58px; left: calc(100% + 9px); }
+.publy-web .journey-card h2 { margin: 12px 0 4px; font-size: 1.05rem; line-height: 1.35; }
+.publy-web .journey-card p { margin: 0; color: var(--kit-text-2); font-size: .9rem; }
+.publy-web .journey-art { position: relative; height: 112px; display: grid; place-items: center; overflow: hidden; border-radius: 8px; background: var(--kit-accent-soft); }
+.publy-web .journey-art .paper { width: 76px; height: 82px; border-radius: 6px; background: var(--kit-bg-elevated); border: 1px solid var(--kit-border-strong); padding: 12px 10px; position: relative; box-shadow: var(--kit-shadow-lift); }
+.publy-web .journey-art i { display: block; height: 3px; border-radius: 2px; background: var(--kit-border-strong); margin-top: 5px; }
+.publy-web .journey-art i:last-of-type { width: 68%; }
+.publy-web .journey-art b { display: block; height: 22px; border-radius: 3px; background: var(--kit-accent-soft); }
+.publy-web .journey-art .syntax { display: block; line-height: 1; font: 700 19px/1 monospace; color: var(--kit-accent-strong); }
+.publy-web .journey-preview .paper { width: 83px; }
+.publy-web .journey-preview i:first-child { width: 70%; margin: 0 0 6px; height: 4px; background: var(--kit-accent-strong); }
+.publy-web .journey-draft .paper { transform: translateX(-5px); }
+.publy-web .journey-draft .paper::before { content: ""; position: absolute; z-index: -1; inset: 5px -7px -5px 8px; border: 1px solid var(--kit-border-strong); border-radius: 6px; }
+.publy-web .journey-draft .check { position: absolute; right: -14px; bottom: 3px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--kit-accent-strong); color: var(--kit-bg-elevated); font-weight: 700; }
+
+.publy-web .journey-options { padding-block: 34px 52px; }
+.publy-web .journey-options > h2 { text-align: center; margin: 0 0 16px; font-size: clamp(1.2rem, 3vw, 1.55rem); }
+.publy-web .option-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.publy-web .journey-option { border: 1px solid var(--kit-border); border-radius: var(--kit-radius-m, 14px); padding: 20px; background: var(--kit-bg-elevated); }
+.publy-web .journey-option--hosted { border-color: var(--kit-accent-strong); }
+.publy-web .journey-option h3 { margin: 0; font-size: 1.12rem; }
+.publy-web .journey-option p { margin: 6px 0 12px; color: var(--kit-text-2); }
+.publy-web .journey-option strong { color: var(--kit-text); font-size: .9rem; }
+.publy-web .journey-option .journey-note { margin: 12px 0 0; font-size: .82rem; }
+.publy-web .journey-note a { text-decoration: underline; }
+.publy-web .compact-footer { padding: 20px 0; }
+.publy-web .compact-footer-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 20px; font-size: 13px; }
+
+@media (max-width: 650px) {
+  .publy-web .journey-cards, .publy-web .option-grid { grid-template-columns: 1fr; }
+  .publy-web .journey-cards { gap: 23px; }
+  .publy-web .journey-card { display: grid; grid-template-columns: 92px minmax(0, 1fr); column-gap: 14px; align-items: center; }
+  .publy-web .journey-card .journey-art { grid-row: span 2; height: 82px; }
+  .publy-web .journey-art .paper { scale: .72; }
+  .publy-web .journey-card h2 { align-self: end; margin: 0 0 4px; }
+  .publy-web .journey-card p { align-self: start; }
+  .publy-web .journey-card:not(:last-child)::after { content: "↓"; top: calc(100% + 1px); left: calc(50% - 5px); }
 }
