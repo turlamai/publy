@@ -22,6 +22,7 @@
   enter("source","# Sample\n\nHello **bold**. $x^2$");
   await wait(()=>!get("draft-open").disabled,"preview");
   assert(get("preview").getAttribute("sandbox")==="","No preview sandbox");
+  if (!get("hosted-offer").open) get("hosted-open").click();
   get("draft-open").click();
   await wait(()=>get("draft-dialog").open,"open dialog");
   const opening=get("draft-status").textContent;
@@ -39,6 +40,7 @@
   const saved=(await glaze.api.draftPending({})).pending;
   assert(Object.keys(saved).sort().join(",")==="account,id,title","Unexpected recovery fields");
   get("draft-close").click();
+  if (!get("hosted-offer").open) get("hosted-open").click();
   get("draft-open").click();
   await wait(()=>get("draft-dialog").open,"open recovery");
   enter("draft-key","synthetic-key");
