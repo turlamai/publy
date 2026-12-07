@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add opt-in email-first hosted purchase via the Commerce customer portal. Reuse the same billing account for renewal and browser-encrypted key delivery.
+
 ## Server 0.2.7 — 2026-12-05
 
 - Add optional Commerce account recovery to the hosted setup and purchase pages.

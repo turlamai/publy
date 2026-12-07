@@ -180,7 +180,7 @@ function loadHostedRecovery(raw: unknown): ServerConfig["hostedRecovery"] {
   if (raw === undefined) return undefined;
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("hostedRecovery must be an object");
   const value = raw as Record<string, unknown>;
-  const allowed = new Set(["origin", "serviceId", "issuer", "secretFile", "intervalMs", "socket", "portalUrl"]);
+  const allowed = new Set(["origin", "serviceId", "issuer", "secretFile", "intervalMs", "socket", "portalUrl", "emailPurchase"]);
   if (Object.keys(value).some(key => !allowed.has(key))) throw new Error("hostedRecovery contains unsupported fields");
   const text = (key: string): string => {
     const v = value[key];
@@ -204,7 +204,10 @@ function loadHostedRecovery(raw: unknown): ServerConfig["hostedRecovery"] {
   const socket = value.socket === undefined ? undefined : text("socket");
   if (socket !== undefined && !path.isAbsolute(socket)) throw new Error("hostedRecovery.socket must be absolute");
   const portalUrl = recoveryPortalUrl(value.portalUrl, socket);
-  return { origin: origin.origin, serviceId: text("serviceId"), issuer: text("issuer"), secret, intervalMs, socket, portalUrl };
+  if (value.emailPurchase !== undefined && typeof value.emailPurchase !== "boolean")
+    throw new Error("hostedRecovery.emailPurchase must be a boolean");
+  return { origin: origin.origin, serviceId: text("serviceId"), issuer: text("issuer"), secret, intervalMs, socket, portalUrl,
+    emailPurchase: value.emailPurchase as boolean | undefined };
 }
 
 function recoveryPortalUrl(raw: unknown, socket?: string): string | undefined {
@@ -467,6 +470,10 @@ export function buildApp(config: ServerConfig) {
     }
   }
   const portalUrl = recoveryPortalUrl(config.hostedRecovery?.portalUrl, config.hostedRecovery?.socket);
+  const emailPurchase = config.hostedRecovery?.emailPurchase === true;
+  if (emailPurchase && (!portalUrl || !config.hostedDirect || config.payments?.enableLegacyCheckout ||
+      !config.publicUrl || !URL.canParse(config.publicUrl) || !/^https:\/\/[^/\\\s?#@]+\/?$/.test(config.publicUrl)))
+    throw new Error("Email purchase requires the Direct checkout and customer portal");
   const legacyCheckoutEnabled = config.payments?.enableLegacyCheckout === true;
   // Money must not be taken unless the same deployment can verify and activate
   // the Permit entitlement. Both halves are required for the public flow.
@@ -497,7 +504,8 @@ export function buildApp(config: ServerConfig) {
   if (config.hostedRecovery) {
     const recovery = config.hostedRecovery;
     app.addHook("onReady", async () => {
-      if (recovery.socket) recoverySocket = await openRecoverySocket(recovery, store, config.hostedDirect !== undefined);
+      if (recovery.socket) recoverySocket = await openRecoverySocket(recovery, store, config.hostedDirect !== undefined,
+        emailPurchase ? hostedDirectStatus : undefined);
       recoveryWorker = startRecoveryAcknowledgementWorker({ ...recovery, store });
     });
   }
@@ -756,6 +764,18 @@ export function buildApp(config: ServerConfig) {
     return result;
   }
 
+  async function hostedDirectStatus(user: UserRow) {
+    const decision = await directDecision(user);
+    if (decision.status === "allowed") return { status: "active", validUntil: decision.validUntil,
+      setupUrl: new URL("/setup", config.publicUrl).href };
+    if (decision.status === "purchase-required") {
+      const uri = decision.qrUrl ?? decision.purchaseUrl;
+      return { status: "purchase-required", purchaseUrl: decision.purchaseUrl,
+        qrDataUrl: uri ? await QRCode.toDataURL(uri, { width: 256, margin: 2 }) : undefined };
+    }
+    return null;
+  }
+
   async function requireHostedAdmission(caller: Caller): Promise<DirectPeriod | null> {
     if (caller.admin) return null;
     if (config.hostedDirect) {
@@ -844,6 +864,7 @@ export function buildApp(config: ServerConfig) {
   app.get("/admin", async (_req, reply) => reply.type("text/html").send(adminPage()));
   app.get("/hosted", async (_req, reply) => {
     reply.header("cache-control", "no-store");
+    if (emailPurchase) return reply.redirect(portalUrl!, 303);
     return reply.type("text/html").send(hostedPurchasePage(hostedPurchaseEnabled, config.publicUrl, Boolean(config.hostedDirect), config.supportContact, portalUrl));
   });
   app.get("/hosted/return", async (req, reply) => {
@@ -978,6 +999,7 @@ export function buildApp(config: ServerConfig) {
   // grants paid rights. Duplicate contacts fail closed instead of leaking a key.
   const signupAttempts = new Map<string, number[]>();
   app.post<{ Body: unknown }>("/v1/signup", async (req, reply) => {
+    if (emailPurchase) return reply.code(410).send({ code: "USE_CUSTOMER_PORTAL", portalUrl });
     if (!hostedPurchaseEnabled) return reply.code(503).send({ code: "SIGNUP_NOT_AVAILABLE", message: "hosted purchase and admission are not both configured" });
     const body = req.body;
     if (!body || typeof body !== "object" || Array.isArray(body) ||

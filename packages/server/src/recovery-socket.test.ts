@@ -10,7 +10,7 @@ import { Store } from "./store.js";
 
 function post(socketPath: string, route: string, payload: object): Promise<{ status: number; body: Record<string, unknown> }> {
   return new Promise((resolve, reject) => {
-    const request = http.request({ socketPath, method: "POST", path: route, headers: { "Content-Type": "application/json" } }, res => {
+    const request = http.request({ socketPath, agent: false, method: "POST", path: route, headers: { "Content-Type": "application/json" } }, res => {
       res.setEncoding("utf8");
       let raw = "";
       res.on("data", chunk => { raw += chunk; });
@@ -85,6 +85,39 @@ test("private socket delivers an encrypted replacement only for admitted recover
   } finally {
     await app?.close();
     commerce.close();
+    store.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("trusted hosted enrollment is durable, keyless, and isolated per customer", { skip: process.platform === "win32" }, async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pa-"));
+  let store = new Store(dir);
+  const socket = path.join(dir, "r.sock");
+  const config = { origin: "http://127.0.0.1:1", serviceId: "fixture", issuer: "fixture", secret: Buffer.alloc(32), socket };
+  const status = async (user: { id: string }) => ({ status: "purchase-required", purchaseUrl: "https://example.test/" + user.id });
+  let app = await openRecoverySocket(config, store, true, status);
+  try {
+    const alice = "cus_" + "a".repeat(64);
+    const bob = "cus_" + "b".repeat(64);
+    assert.equal((await post(socket, "/enroll", { customer: alice, email: "owner@example.test" })).status, 400);
+    const first = await post(socket, "/enroll", { customer: alice });
+    assert.equal(first.status, 200);
+    assert.deepEqual(Object.keys(first.body), ["account"]);
+    assert.match(String(first.body.account), /^publy_account_[0-9a-f]{64}$/);
+    assert.deepEqual(await post(socket, "/enroll", { customer: alice }), first);
+    assert.notDeepEqual((await post(socket, "/enroll", { customer: bob })).body, first.body);
+    const checkout = await post(socket, "/hosted-status", first.body);
+    assert.equal(checkout.status, 200);
+    assert.equal(checkout.body.purchaseUrl, "https://example.test/" + store.findRecoveryUserId(String(first.body.account)));
+    await app.close();
+    store.close();
+    store = new Store(dir);
+    app = await openRecoverySocket(config, store, true, status);
+    assert.deepEqual(await post(socket, "/enroll", { customer: alice }), first);
+    assert.equal(store.listUsers().length, 2);
+  } finally {
+    await app.close();
     store.close();
     fs.rmSync(dir, { recursive: true, force: true });
   }
