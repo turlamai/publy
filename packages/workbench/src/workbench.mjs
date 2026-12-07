@@ -1,6 +1,7 @@
 import { installWorkbenchUpdate } from "./workbench-update.mjs";
 import { CARD_PALETTES, parseCardSource, lintCards } from "../../core/src/card-layout.js";
 import { loadWorkbenchModule } from "./local-modules.mjs";
+import { installHostedOffer } from "./hosted-offer.mjs";
 import { installDraftDialog } from "./draft-dialog.mjs";
 import { richClipboard } from "./rich-clipboard.mjs";
 import { previewArticleWithMath } from "./preview-math.mjs";
@@ -21,9 +22,9 @@ const source=get("source"), frame=get("preview"), status=get("status"), file=get
 const media = new Map(); let mediaGeneration=0;
 let lang=navigator.language.toLowerCase().startsWith("zh")?"zh":"en", revision=0, previewGeneration=0, timer;
 const format=get("format"), cards=get("card-preview"), strip=get("card-strip"), caption=get("card-caption");
-const copy=get("copy"); let currentPreview=null;
+const copy=get("copy"), copyFeedback=get("copy-feedback"); let currentPreview=null;
 let draftDialog;
-const strings={zh:{format:"预览形式",article:"文章",cards:"图片卡片",cardTheme:"卡片主题",cardPreview:"图片卡片预览",cardHelp:"使用至少三节 ## cover、## point、## list、## ending，开头填写配文。",cardError:"无法生成卡片。每篇需 3–9 张，封面在第一张，另需结尾及 1–1000 字配文。",cardReady:"卡片已生成",cardRendering:"正在生成图片卡片",cardSave:"下载 PNG",stage:"本地预览开发版",open:"打开 Markdown",theme:"文章主题",width:"预览宽度",source:"Markdown 原文",preview:"文章预览",limits:"支持文本、公式及选定的本地图片。微信粘贴及在线投递效果待验证。",copy:"复制富文本",copied:"已复制富文本",copyError:"无法复制：请使用支持富文本剪贴板的浏览器",media:"添加图片",folder:"添加图片目录",clear:"清除图片",mediaError:"图片无效、重名或超过大小限制",ok:"本地预览完成",error:"无法预览",large:"文件超过 2 MiB",warning:"部分内容暂不支持"},en:{format:"Preview format",article:"Article",cards:"Image cards",cardTheme:"Card theme",cardPreview:"Image card preview",cardHelp:"Start with a caption and at least three sections marked ## cover, ## point, ## list or ## ending.",cardError:"Use 3–9 cards, starting with the cover and including an ending, plus a 1–1000 character caption.",cardReady:"Cards ready",cardRendering:"Rendering image cards",cardSave:"Download PNG",stage:"Local preview · development",open:"Open Markdown",theme:"Article theme",width:"Preview width",source:"Markdown source",preview:"Article preview",limits:"Text, formulas and selected local images. WeChat paste and online delivery remain unverified.",copy:"Copy rich text",copied:"Rich text copied",copyError:"Copy failed: use a browser with rich clipboard support",media:"Add images",folder:"Add image folder",clear:"Clear images",mediaError:"Invalid, duplicate or oversized image",ok:"Local preview ready",error:"Cannot preview",large:"File exceeds 2 MiB",warning:"Some content is not yet supported"}};
+const strings={zh:{format:"预览形式",article:"文章",cards:"图片卡片",cardTheme:"卡片主题",cardPreview:"图片卡片预览",cardHelp:"使用至少三节 ## cover、## point、## list、## ending，开头填写配文。",cardError:"无法生成卡片。每篇需 3–9 张，封面在第一张，另需结尾及 1–1000 字配文。",cardReady:"卡片已生成",cardRendering:"正在生成图片卡片",cardSave:"下载 PNG",stage:"免费排版台",placeholder:"在这里粘贴 Markdown",open:"打开 Markdown",theme:"文章主题",width:"预览宽度",source:"Markdown 原文",preview:"文章预览",copy:"复制到公众号",copied:"已复制。打开公众号编辑器，粘贴到正文。",copyError:"无法复制：请使用支持富文本剪贴板的浏览器",media:"添加图片",folder:"添加图片目录",clear:"清除图片",mediaError:"图片无效、重名或超过大小限制",ok:"本地预览完成",empty:"打开 Markdown 文件或粘贴原文，即可在本机预览。",error:"无法预览",large:"文件超过 2 MiB",warning:"部分内容暂不支持"},en:{format:"Preview format",article:"Article",cards:"Image cards",cardTheme:"Card theme",cardPreview:"Image card preview",cardHelp:"Start with a caption and at least three sections marked ## cover, ## point, ## list or ## ending.",cardError:"Use 3–9 cards, starting with the cover and including an ending, plus a 1–1000 character caption.",cardReady:"Cards ready",cardRendering:"Rendering image cards",cardSave:"Download PNG",stage:"Free workbench",placeholder:"Paste Markdown here",open:"Open Markdown",theme:"Article theme",width:"Preview width",source:"Markdown source",preview:"Article preview",copy:"Copy for WeChat",copied:"Copied. Paste into the body in the WeChat editor.",copyError:"Copy failed: use a browser with rich clipboard support",media:"Add images",folder:"Add image folder",clear:"Clear images",mediaError:"Invalid, duplicate or oversized image",ok:"Local preview ready",empty:"Open a Markdown file or paste the source to preview it locally.",error:"Cannot preview",large:"File exceeds 2 MiB",warning:"Some content is not yet supported"}};
 async function renderCards(generation){
  const t=strings[lang];
  strip.replaceChildren();caption.textContent="";
@@ -57,6 +58,7 @@ async function renderCards(generation){
 
 async function render(){
  const generation=++previewGeneration;
+ copyFeedback.textContent="";
  currentPreview=null;copy.disabled=true;draftDialog?.refresh();
  try{
   if(format.value==="cards"){await renderCards(generation);return;}
@@ -66,11 +68,11 @@ async function render(){
   // scripts, same-origin privileges, forms or navigation; CSP blocks resources.
   frame.srcdoc='<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'"><style>html{background:white;color:#222}body{margin:16px;overflow-wrap:anywhere}pre{overflow:auto}img{max-width:100%;height:auto}'+result.css+'</style></head><body>'+result.html+'</body></html>';
   currentPreview=result;copy.disabled=!source.value.trim()||result.warnings.length>0;
-  status.textContent=result.warnings.length?strings[lang].warning:strings[lang].ok;
+  status.textContent=result.warnings.length?strings[lang].warning:source.value.trim()?strings[lang].ok:strings[lang].empty;
  }catch{if(generation!==previewGeneration)return;frame.srcdoc="";strip.replaceChildren();status.textContent=strings[lang].error;}
  draftDialog?.refresh();
 }
-function queue(){previewGeneration++;currentPreview=null;copy.disabled=true;draftDialog?.refresh();clearTimeout(timer);timer=setTimeout(render,120);}
+function queue(){previewGeneration++;copyFeedback.textContent="";currentPreview=null;copy.disabled=true;draftDialog?.refresh();clearTimeout(timer);timer=setTimeout(render,120);}
 source.addEventListener("input",()=>{revision++;queue();});
 theme.addEventListener("change",render);
 const selectedThemes={article:"claude",cards:"naive"};
@@ -119,15 +121,16 @@ copy.addEventListener("click",async()=>{
   if(!navigator.clipboard?.write||!globalThis.ClipboardItem)throw Error("unsupported");
   const output=richClipboard(snapshot.html,snapshot.css,document);
   await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([output.html],{type:"text/html"}),"text/plain":new Blob([output.text],{type:"text/plain"})})]);
-  status.textContent=strings[lang].copied;
- }catch{status.textContent=strings[lang].copyError;}
+  if(snapshot===currentPreview)copyFeedback.textContent=strings[lang].copied;
+ }catch{if(snapshot===currentPreview)copyFeedback.textContent=strings[lang].copyError;}
 });
 const translateUpdate=installWorkbenchUpdate(()=>lang);
-function translate(){const t=strings[lang];document.documentElement.lang=lang==="zh"?"zh-CN":"en";for(const [id,key] of [["stage","stage"],["open-label","open"],["theme-label","theme"],["width-label","width"],["source-label","source"],["preview-label","preview"],["limits","limits"],["media-label","media"],["folder-label","folder"],["clear-media","clear"],["copy","copy"]])get(id).textContent=t[key];get("language").textContent=lang==="zh"?"EN":"中文";frame.title=t.preview;
+const translateOffer=installHostedOffer(()=>lang);
+function translate(){const t=strings[lang];document.documentElement.lang=lang==="zh"?"zh-CN":"en";for(const [id,key] of [["stage","stage"],["open-label","open"],["theme-label","theme"],["width-label","width"],["source-label","source"],["preview-label","preview"],["media-label","media"],["folder-label","folder"],["clear-media","clear"],["copy","copy"]])get(id).textContent=t[key];get("language").textContent=lang==="zh"?"EN":"中文";frame.title=t.preview;source.placeholder=t.placeholder;
  get("format-label").textContent=t.format;
  format.options[0].textContent=t.article;format.options[1].textContent=t.cards;
  if(format.value==="cards"){get("theme-label").textContent=t.cardTheme;get("preview-label").textContent=t.cardPreview;}
- translateUpdate();render();}
+ translateUpdate();translateOffer();render();}
 get("language").addEventListener("click",()=>{lang=lang==="zh"?"en":"zh";translate();});
 draftDialog=installDraftDialog({getPreview:()=>source.value.trim()?currentPreview:null,getLanguage:()=>lang});
 translate();
