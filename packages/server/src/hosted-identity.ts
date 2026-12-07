@@ -19,23 +19,24 @@ export class HostedIdentityBindings {
   enroll(userId: string, now: number): string {
     if (typeof userId !== "string" || userId.length === 0 || userId.length > 256 ||
         !Number.isSafeInteger(now) || now < 0) throw new Error("HOSTED_IDENTITY_INVALID_INPUT");
-    this.db.exec("BEGIN IMMEDIATE");
+    const ownsTransaction = !this.db.isTransaction;
+    if (ownsTransaction) this.db.exec("BEGIN IMMEDIATE");
     try {
       const user = this.db.prepare("SELECT disabled_at FROM users WHERE id = ?").get(userId) as { disabled_at: number } | undefined;
       if (!user || user.disabled_at !== 0) throw new Error("HOSTED_IDENTITY_UNAVAILABLE");
       const existing = this.db.prepare("SELECT subject_id FROM hosted_identity_bindings WHERE user_id = ?")
         .get(userId) as { subject_id: string } | undefined;
       if (existing) {
-        this.db.exec("COMMIT");
+        if (ownsTransaction) this.db.exec("COMMIT");
         return existing.subject_id;
       }
       const subject = `publy_account_${crypto.randomBytes(32).toString("hex")}`;
       this.db.prepare("INSERT INTO hosted_identity_bindings(user_id, subject_id, created_at) VALUES (?, ?, ?)")
         .run(userId, subject, now);
-      this.db.exec("COMMIT");
+      if (ownsTransaction) this.db.exec("COMMIT");
       return subject;
     } catch (error) {
-      this.db.exec("ROLLBACK");
+      if (ownsTransaction) this.db.exec("ROLLBACK");
       throw error;
     }
   }

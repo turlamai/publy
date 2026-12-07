@@ -112,6 +112,10 @@ export class Store {
         disabled_at INTEGER NOT NULL DEFAULT 0,
         created_at INTEGER NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS hosted_customer_enrollments (
+        customer_id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL UNIQUE REFERENCES users(id)
+      );
       CREATE TABLE IF NOT EXISTS credential_recovery_operations (
         operation_id TEXT PRIMARY KEY,
         user_id TEXT NOT NULL,
@@ -349,6 +353,20 @@ export class Store {
       this.db.prepare("INSERT INTO hosted_identity_bindings(user_id, subject_id, created_at) VALUES (?, ?, ?)")
         .run(user.id, alias, Date.now());
       return alias;
+    });
+  }
+
+  /** Commerce supplies its authenticated opaque customer ID over the private socket. */
+  enrollHostedCustomer(customer: string): string | null {
+    if (!/^cus_[a-f0-9]{64}$/.test(customer)) return null;
+    return this.transaction(() => {
+      const existing = this.db.prepare("SELECT user_id FROM hosted_customer_enrollments WHERE customer_id = ?")
+        .get(customer) as { user_id: string } | undefined;
+      if (existing) return this.resolveHostedSubject(existing.user_id);
+      const user = this.createUser("hosted:" + crypto.randomUUID(), "free", 0);
+      const account = this.enrollHostedSubject(user.id);
+      this.db.prepare("INSERT INTO hosted_customer_enrollments(customer_id,user_id) VALUES (?,?)").run(customer, user.id);
+      return account;
     });
   }
 

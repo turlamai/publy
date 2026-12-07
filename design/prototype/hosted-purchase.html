@@ -35,26 +35,37 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(-
 
 
       </div>
-  <label class="field">联系方式（邮箱或手机号，用于开户与对账）
-    <input type="text" id="contact" name="contact" autocomplete="email" placeholder="you@example.com">
-  </label>
-  <label class="field">已有账户 API Key（用于恢复同一账户）<input type="password" id="existingKey" autocomplete="off"><button type="button" id="copy-key">复制 API Key 并妥善保存</button></label><button type="submit" id="pay">查看权益与购买入口</button>
-  <p class="small"><a href="https://commerce.example/customer" rel="noreferrer">打开账户恢复</a>。请趁当前 Key 还在时绑定账号。已绑定的账号可登录换发丢失的 Key。</p>
-  <div id="msg" role="status" aria-live="polite"></div><section id="direct-result" hidden><p id="direct-state"></p><img id="direct-qr" alt="支付宝购买二维码" width="240" height="240"><p><button type="button" id="refresh">已完成付款，刷新权益</button></p></section>
+  <p>使用邮箱领取验证码，开通后可用同一个邮箱续费或重置 API Key。</p>
+  <a class="next-primary" href="#verified">使用邮箱继续</a>
+  <p class="small"><a href="#verified">管理我的账户或重置 Key</a></p>
 </form>
+<section class="card" id="verified">
+  <h2>我的 Publy</h2>
+  <p>邮箱已验证。确认套餐后使用支付宝开通。</p>
+  <button type="button" id="pay">查看权益与购买入口</button>
+  <p id="direct-state" role="status" aria-live="polite"></p>
+  <button type="button" id="refresh">刷新权益</button>
+  <p><button type="button" id="reset">重置 API Key</button></p>
+</section>
 <div class="card">
   <strong>付款前请确认</strong>
   <ul class="small">
     <li>Publy 只创建草稿，最终发布仍由你在微信后台完成。</li>
     <li>托管需要你的公众号 AppID 与 AppSecret，以及把本服务出口 IP 加入微信白名单。</li>
     <li>每个已购月包包含 30 次成功草稿投递、1 个公众号及 1 GB 活跃附件；周期以平台有效期为准。</li>
-    <li>开户后会生成 API key（付款前即可拿到）；请像密码一样保管，不要发到公开渠道。</li>
+    <li>开通后可领取新的 API Key，用于连接公众号和配置客户端。</li>
   </ul>
 </div>
 <p class="foot">运营者：Publy 自托管项目 · <a href="https://github.com/turlamai/publy/blob/main/PRICING.md">定价与服务说明</a> · <a href="https://github.com/turlamai/publy/blob/main/docs/terms.md">服务条款</a></p>
 </div>
 <script>
-const form=document.getElementById('buy');
-form.addEventListener('submit',e=>{e.preventDefault();document.getElementById('direct-result').hidden=false;document.getElementById('direct-state').textContent='需要购买 · Personal 月包 ¥29 · 不自动续费';document.getElementById('direct-qr').alt='原型占位：真实二维码由签名查询结果生成';});
-document.getElementById('refresh').addEventListener('click',()=>{document.getElementById('direct-state').textContent='已开通 · 以重新核验后的平台有效期为准';document.getElementById('direct-qr').hidden=true;});
+document.getElementById('pay').addEventListener('click',()=>{
+  document.getElementById('direct-state').textContent='需要购买 · Personal 月包 ¥29 · 手动续费';
+});
+document.getElementById('refresh').addEventListener('click',()=>{
+  document.getElementById('direct-state').textContent='已开通 · 可以领取 API Key';
+});
+document.getElementById('reset').addEventListener('click',()=>{
+  document.getElementById('direct-state').textContent='换发后，原 Key 立即失效。';
+});
 </script></body></html>

@@ -48,7 +48,7 @@
                 <svg class="kit-brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="17" fill="#D97757"/><path d="M32 48V18M20 29l12-12 12 12" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <span>Publy</span>
             </a>
-            <nav class="kit-nav-links"><a href="start.html"><span data-i18n="nav.start">开始使用</span></a><a href="hosted.html"><span data-i18n="nav.buy">托管服务</span></a><a href="https://publy-api.jrtx.site/setup"><span data-i18n="nav.setup">配置公众号</span></a></nav>
+            <nav class="kit-nav-links"><a href="start.html"><span data-i18n="nav.start">开始使用</span></a><a href="#pricing"><span data-i18n="nav.buy">一键投递</span></a><a href="https://account.jrtx.site/customer"><span data-i18n="nav.setup">我的账户</span></a></nav>
             <div class="kit-nav-actions">
                 <div class="kit-lang">
                     <button class="kit-lang-btn" type="button" aria-haspopup="true" aria-expanded="false">
@@ -69,26 +69,53 @@
     </header>
 
     <main>
-<section class="kit-hero compact-hero" id="top"><div class="kit-container">
-<h1><span data-i18n="hero.title">专心写 Markdown，</span><br><em class="kit-accent-word"><span data-i18n="hero.target">排版与草稿交付交给 Publy。</span></em></h1>
-<p class="kit-lead"><span data-i18n="hero.lead">用熟悉的编辑器写文章，本地预览、检查图片、生成排版。连接具备接口权限的公众号后，再将文章投递到草稿箱。</span></p>
-<p class="kit-hero-meta" data-i18n="hero.requirements">本地排版免费 · 托管需公众号草稿与素材接口权限</p>
-<div class="kit-btn-row"><a class="kit-btn kit-btn--primary" href="hosted.html"><span data-i18n="hero.buy">查看托管服务 · ¥29</span></a><a class="kit-btn kit-btn--secondary" href="start.html"><span data-i18n="hero.start">免费开始排版</span></a></div>
-<p class="hero-account"><a href="https://publy-api.jrtx.site/setup"><span data-i18n="hero.setup">已有托管权益？配置公众号 →</span></a></p>
-</div></section>
-<section id="pricing" class="compact-plans kit-container" aria-label="Plans">
-<article class="compact-plan compact-plan--featured"><span class="plan-badge"><span data-i18n="paid.badge">托管版 · 需确认接口权限</span></span><h2>Personal <span class="plan-price">¥29<small><span data-i18n="paid.period"> / 一个自然月</span></small></span></h2><p><span data-i18n="paid.desc">一次付款，不自动续费。30 次成功草稿投递、1 个公众号、1 GB 活跃附件；固定出口 IP、凭据托管与定时投递。</span></p><a class="plan-cta" href="hosted.html"><span data-i18n="paid.buy">查看权益与购买条件 →</span></a></article>
-<article class="compact-plan compact-plan--quiet"><h2><span data-i18n="free.title">免费排版</span> <span class="plan-price">¥0</span></h2><p><span data-i18n="free.desc">本地排版、预览、复制。无需注册；Obsidian 插件或开发版 CLI。</span></p><a class="plan-cta plan-cta--ghost" href="start.html"><span data-i18n="free.start">开始使用 →</span></a></article>
-<p class="quick-note" style="margin-top:10px"><span data-i18n="free.hostnote">已有固定公网出口 IP 与公众号接口权限？也可免费自托管软件，自行承担服务器及运维成本。</span></p>
+<section class="kit-hero compact-hero" id="top">
+  <div class="kit-container">
+    <h1><span data-i18n="hero.title">把写好的文章，</span><br><em class="kit-accent-word" data-i18n="hero.target">送进公众号草稿箱。</em></h1>
+    <p class="kit-lead" data-i18n="hero.lead">用你熟悉的编辑器写 Markdown。Publy 帮你排好版，预览满意后，可以手动复制，也可以直接送进公众号草稿箱。</p>
+  </div>
 </section>
-<section class="compact-steps kit-container" id="how"><h2><span data-i18n="how.title">从原稿到公众号草稿</span></h2><div class="quick-steps">
-<div><span class="step-number">1</span><div><h3><a href="start.html"><span data-i18n="step.buy">先预览排版</span></a></h3><p><span data-i18n="step.buy.desc">打开 Markdown，检查图片与排版效果</span></p></div></div>
-<div><span class="step-number">2</span><div><h3><a href="wechat.html"><span data-i18n="step.setup">连接公众号</span></a></h3><p><span data-i18n="step.setup.desc">确认草稿与素材接口权限，配置出口 IP 白名单</span></p></div></div>
-<div><span class="step-number">3</span><div><h3><a href="start.html"><span data-i18n="step.use">确认后投递</span></a></h3><p><span data-i18n="step.use.desc">选择目标账号，创建草稿而非公开发布</span></p></div></div>
-</div><p class="quick-note"><span data-i18n="how.note">本地排版无需购买。托管购买前请确认公众号具备草稿与素材上传接口权限；不提供额外平台权限。</span> <a href="wechat.html"><span data-i18n="how.guide">查看配置指南</span></a></p></section>
+<figure class="journey kit-container" id="how" aria-labelledby="journey-title">
+  <figcaption id="journey-title" data-i18n="flow.title">一篇文章，走过三步</figcaption>
+  <ol class="journey-cards">
+    <li class="journey-card">
+      <div class="journey-art journey-source" aria-hidden="true"><div class="paper"><span class="syntax">#</span><i></i><i></i><i></i></div></div>
+      <h2 data-i18n="flow.write">你写好原稿</h2>
+      <p data-i18n="flow.write.detail">用 Obsidian 或任意编辑器写 Markdown。</p>
+    </li>
+    <li class="journey-card">
+      <div class="journey-art journey-preview" aria-hidden="true"><div class="paper"><i></i><b></b><i></i><i></i></div></div>
+      <h2 data-i18n="flow.format">Publy 排版预览</h2>
+      <p data-i18n="flow.format.detail">选样式、检查图片，看看文章排出来是什么样。</p>
+    </li>
+    <li class="journey-card journey-card--output">
+      <div class="journey-art journey-draft" aria-hidden="true"><div class="paper"><b></b><i></i><i></i><span class="check">✓</span></div></div>
+      <h2 data-i18n="flow.deliver">公众号草稿箱</h2>
+      <p data-i18n="flow.deliver.detail">在公众号后台检查草稿，再由你决定何时发布。</p>
+    </li>
+  </ol>
+</figure>
+<section id="pricing" class="journey-options kit-container" aria-labelledby="options-title">
+  <h2 id="options-title" data-i18n="options.title">排好版之后，你想怎么交稿？</h2>
+  <div class="option-grid">
+    <article class="journey-option">
+      <h3 data-i18n="free.title">我自己复制到公众号</h3>
+      <p><strong data-i18n="free.price">免费 · 无需注册</strong></p>
+      <p data-i18n="free.desc">在本地排版和预览，满意后复制到公众号编辑器。</p>
+      <a class="kit-btn kit-btn--secondary" href="start.html"><span data-i18n="free.start">开始免费排版</span></a>
+    </article>
+    <article class="journey-option journey-option--hosted">
+      <h3 data-i18n="paid.title">让 Publy 直接送进草稿箱</h3>
+      <p><strong data-i18n="paid.price">托管 ¥29 / 自然月</strong></p>
+      <p data-i18n="paid.desc">连接 1 个公众号，排好就能送达。每个付费月含 30 次成功投递，手动续费。</p>
+      <a class="kit-btn kit-btn--primary" href="https://account.jrtx.site/customer/login"><span data-i18n="paid.buy">开通托管</span></a>
+      <p class="journey-note"><span data-i18n="paid.requirement">购买前请确认公众号有草稿和素材上传权限。</span> <a href="wechat.html" data-i18n="paid.guide">查看怎么确认</a></p>
+    </article>
+  </div>
+</section>
 </main>
 
-    <footer class="kit-footer compact-footer"><div class="kit-container"><div class="compact-footer-links"><strong>Publy</strong><a href="user-guide.html"><span data-i18n="footer.guide">使用指南</span></a><a href="wechat.html"><span data-i18n="footer.setup">配置指南</span></a><a href="hosted.html"><span data-i18n="footer.price">服务详情</span></a><a href="api.html"><span data-i18n="footer.api">API</span></a><a href="privacy.html"><span data-i18n="footer.privacy">隐私</span></a><a href="terms.html"><span data-i18n="footer.terms">条款</span></a><a href="https://github.com/turlamai/publy">GitHub</a><a href="https://jrtx.site/"><span data-i18n="footer.family">全部产品</span></a></div></div><p class="kit-mono">site-kit v1.1.1</p></footer>
+    <footer class="kit-footer compact-footer"><div class="kit-container"><div class="compact-footer-links"><strong>Publy</strong><a href="user-guide.html"><span data-i18n="footer.guide">使用指南</span></a><a href="wechat.html"><span data-i18n="footer.setup">配置指南</span></a><a href="hosted.html"><span data-i18n="footer.price">服务详情</span></a><a href="api.html"><span data-i18n="footer.api">API</span></a><a href="privacy.html"><span data-i18n="footer.privacy">隐私</span></a><a href="terms.html"><span data-i18n="footer.terms">条款</span></a><a href="https://github.com/turlamai/publy">GitHub</a><a href="https://jrtx.site/"><span data-i18n="footer.family">全部产品</span></a></div></div></footer>
 
     <!-- Dictionaries: zh canonical, en complete. -->
     <script type="application/json" id="kit-i18n">{
@@ -104,31 +131,8 @@
   },
   "zh": {
     "nav.start": "开始使用",
-    "nav.buy": "托管服务",
-    "nav.setup": "配置公众号",
-    "hero.title": "专心写 Markdown，",
-    "hero.target": "排版与草稿交付交给 Publy。",
-    "hero.lead": "用熟悉的编辑器写文章，本地预览、检查图片、生成排版。连接具备接口权限的公众号后，再将文章投递到草稿箱。",
-    "hero.buy": "查看托管服务 · ¥29",
-    "hero.start": "免费开始排版",
-    "hero.setup": "已有托管权益？配置公众号 →",
-    "free.title": "免费排版",
-    "free.desc": "本地排版、预览、复制。无需注册；Obsidian 插件或开发版 CLI。",
-    "free.start": "开始使用 →",
-    "free.hostnote": "已有固定公网出口 IP 与公众号接口权限？也可免费自托管软件，自行承担服务器及运维成本。",
-    "paid.period": " / 一个自然月",
-    "paid.desc": "一次付款，不自动续费。30 次成功草稿投递、1 个公众号、1 GB 活跃附件；固定出口 IP、凭据托管与定时投递。",
-    "paid.buy": "查看权益与购买条件 →",
-    "paid.badge": "托管版 · 需确认接口权限",
-    "how.title": "从原稿到公众号草稿",
-    "step.buy": "先预览排版",
-    "step.buy.desc": "打开 Markdown，检查图片与排版效果",
-    "step.setup": "连接公众号",
-    "step.setup.desc": "确认草稿与素材接口权限，配置出口 IP 白名单",
-    "step.use": "确认后投递",
-    "step.use.desc": "选择目标账号，创建草稿而非公开发布",
-    "how.note": "本地排版无需购买。托管购买前请确认公众号具备草稿与素材上传接口权限；不提供额外平台权限。",
-    "how.guide": "查看配置指南",
+    "nav.buy": "一键投递",
+    "nav.setup": "我的账户",
     "footer.guide": "使用指南",
     "footer.setup": "配置指南",
     "footer.price": "服务详情",
@@ -136,35 +140,32 @@
     "footer.privacy": "隐私",
     "footer.terms": "条款",
     "footer.family": "全部产品",
-    "hero.requirements": "本地排版免费 · 托管需公众号草稿与素材接口权限"
+    "hero.title": "把写好的文章，",
+    "hero.target": "送进公众号草稿箱。",
+    "hero.lead": "用你熟悉的编辑器写 Markdown。Publy 帮你排好版，预览满意后，可以手动复制，也可以直接送进公众号草稿箱。",
+    "flow.title": "一篇文章，走过三步",
+    "flow.write": "你写好原稿",
+    "flow.write.detail": "用 Obsidian 或任意编辑器写 Markdown。",
+    "flow.format": "Publy 排版预览",
+    "flow.format.detail": "选样式、检查图片，看看文章排出来是什么样。",
+    "flow.deliver": "公众号草稿箱",
+    "flow.deliver.detail": "在公众号后台检查草稿，再由你决定何时发布。",
+    "options.title": "排好版之后，你想怎么交稿？",
+    "free.title": "我自己复制到公众号",
+    "free.price": "免费 · 无需注册",
+    "free.desc": "在本地排版和预览，满意后复制到公众号编辑器。",
+    "free.start": "开始免费排版",
+    "paid.title": "让 Publy 直接送进草稿箱",
+    "paid.price": "托管 ¥29 / 自然月",
+    "paid.desc": "连接 1 个公众号，排好就能送达。每个付费月含 30 次成功投递，手动续费。",
+    "paid.buy": "开通托管",
+    "paid.requirement": "购买前请确认公众号有草稿和素材上传权限。",
+    "paid.guide": "查看怎么确认"
   },
   "en": {
     "nav.start": "Get started",
-    "nav.buy": "Hosted service",
-    "nav.setup": "Connect WeChat",
-    "hero.title": "Focus on writing Markdown.",
-    "hero.target": "Let Publy handle formatting and drafts.",
-    "hero.lead": "Write in your favorite editor, preview locally, check images and format the article. Connect an eligible Official Account to deliver it to drafts.",
-    "hero.buy": "Explore hosting · ¥29",
-    "hero.start": "Start formatting free",
-    "hero.setup": "Already have hosted access? Connect WeChat →",
-    "free.title": "Free formatting",
-    "free.desc": "Local formatting, preview and copy without signup; Obsidian plugin or development CLI.",
-    "free.start": "Get started →",
-    "free.hostnote": "Have a fixed public egress IP and Official Account API permissions? You can self-host the free software and manage your own server and operating costs.",
-    "paid.period": " / one calendar month",
-    "paid.desc": "One-time payment, no auto-renewal. 30 successful draft jobs, 1 Official Account, 1 GB active attachments; fixed egress IP, credential hosting and scheduling.",
-    "paid.buy": "Review benefits and purchase requirements →",
-    "paid.badge": "Hosted · API permissions required",
-    "how.title": "From source to WeChat draft",
-    "step.buy": "Preview formatting first",
-    "step.buy.desc": "Open Markdown and check images and formatting",
-    "step.setup": "Connect WeChat",
-    "step.setup.desc": "Verify draft and material API permissions; configure the IP allowlist",
-    "step.use": "Confirm and deliver",
-    "step.use.desc": "Select the target account and create a draft, not a public post",
-    "how.note": "Local formatting needs no purchase. Before buying hosting, verify draft and material-upload permissions; hosting does not grant extra platform permissions.",
-    "how.guide": "Setup guide",
+    "nav.buy": "Draft delivery",
+    "nav.setup": "My account",
     "footer.guide": "User guide",
     "footer.setup": "Setup guide",
     "footer.price": "Plan details",
@@ -172,7 +173,27 @@
     "footer.privacy": "Privacy",
     "footer.terms": "Terms",
     "footer.family": "All products",
-    "hero.requirements": "Free local formatting · Hosting requires WeChat draft and material API permissions"
+    "hero.title": "Take your finished article",
+    "hero.target": "to your WeChat draft box.",
+    "hero.lead": "Write Markdown in the editor you already use. Publy formats it so you can preview and copy it yourself, or send it straight to your WeChat drafts.",
+    "flow.title": "From article to WeChat in three steps",
+    "flow.write": "Write your article",
+    "flow.write.detail": "Use Obsidian or any editor that saves Markdown.",
+    "flow.format": "Format and preview in Publy",
+    "flow.format.detail": "Choose a style and check images before you send.",
+    "flow.deliver": "WeChat draft box",
+    "flow.deliver.detail": "Review the draft in WeChat and publish when you are ready.",
+    "options.title": "How do you want to get it into WeChat?",
+    "free.title": "Copy it into WeChat myself",
+    "free.price": "Free · No signup",
+    "free.desc": "Format and preview locally, then copy it into the WeChat editor.",
+    "free.start": "Start formatting free",
+    "paid.title": "Let Publy send it to drafts",
+    "paid.price": "Hosted · ¥29 per calendar month",
+    "paid.desc": "Connect one Official Account and send up to 30 successful drafts per paid month. Renew manually.",
+    "paid.buy": "Open hosted access",
+    "paid.requirement": "Check your account’s draft and media-upload API permissions before buying.",
+    "paid.guide": "How to check"
   }
 }</script>
 

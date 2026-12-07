@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Publy · 购买与账户</title>
+<style>
+:root{color-scheme:light dark;--bg:#f8f6f1;--surface:#fff;--ink:#28211c;--muted:#61574e;--line:#e1d8cd;--tint:#f3e1d5;--green:#963d26;--on:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+nav,main{max-width:1056px;margin:auto;padding:0 24px}nav{display:flex;justify-content:space-between;align-items:center;height:72px;border-bottom:1px solid var(--line)}
+a{color:var(--green)}nav a{font-weight:650}main{padding-block:clamp(40px,8vw,96px);display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(24px,8vw,96px);align-items:center}
+h1,h2,p{margin:0}h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.12;letter-spacing:-.02em}main>section>p{color:var(--muted);margin:16px 0 24px;max-width:32ch}
+article{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:32px}article p{color:var(--muted);margin:8px 0 16px}strong{font-size:2.25rem;line-height:1.15}
+.button{display:inline-flex;align-items:center;min-height:48px;background:var(--green);color:var(--on);padding:0 18px;border-radius:8px;font-weight:650;text-decoration:none}
+ul{margin:20px 0 0;padding:16px 0 0;list-style:none;border-top:1px solid var(--line)}li{padding:5px 0}li::before{content:"✓";margin-right:10px;color:var(--green)}
+@media(max-width:700px){main{grid-template-columns:1fr;padding-block:40px}article{padding:24px}}
+@media(prefers-color-scheme:dark){:root{--bg:#221c18;--surface:#2d241e;--ink:#fff2e7;--muted:#d2c1b2;--line:#59483c;--tint:#3d271f;--green:#f3aa8e;--on:#321b12}}
+</style>
+</head>
+<body>
+<nav><a href="https://publy.jrtx.site/">Publy</a><span>购买与账户</span></nav>
+<main>
+<section>
+<h1>开通 Publy 托管</h1>
+<p>验证邮箱后即可购买、续费或重置 API Key。首次验证会自动创建账户。</p>
+<a class="button" href="https://account.jrtx.site/customer/login">使用邮箱继续 →</a>
+</section>
+<article aria-label="Publy Personal 套餐">
+<h2>Publy Personal</h2>
+<p><strong>¥29</strong> / 自然月</p>
+<p>支付宝付款，手动续费</p>
+<ul><li>连接 1 个微信公众号</li><li>每月 30 次成功投递</li><li>1 GB 活跃附件空间</li></ul>
+<p>购买前请确认公众号有草稿和素材上传权限。<a href="../../docs/wechat.html">查看怎么确认</a></p>
+</article>
+</main>
+</body>
+</html>

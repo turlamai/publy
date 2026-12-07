@@ -216,6 +216,12 @@ download verifies the checksum. Installation remains a separate user action.
 验签公钥后显示更新入口，按签名清单选择当前系统安装包，用户明确下载后校验
 摘要，安装由用户单独操作。
 
+### Email-first hosted purchase
+
+When the hosted identity flow is enabled, the purchase page offers one email sign-in action. A verified identity opens the same hosted account for purchase, renewal and key replacement. Purchases still require a current provider decision. Key delivery stays encrypted to the browser. An existing account can be linked by proving possession of its current key. Email text alone does not claim an existing account.
+
+启用邮箱身份流程后，购买页只提供一个邮箱登录入口。同一个已验证身份用于开通、续费和换发 Key。购买仍以支付服务核验的当前权益为准，Key 仍在浏览器解密。已有账户可以用当前 Key 补绑。邮箱地址本身不证明旧账户归属。
+
 ### Hosted account Key recovery entry
 
 The setup and purchase pages link to the operator-configured Commerce
@@ -232,3 +238,11 @@ Key 由运营者核验。
 ### 2026-12-05 · Public website theme-control alignment
 
 Owner requested the same day/night control as jrtx.site. Static public website pages (home, hosted, start, API, guide, WeChat, privacy and terms) use the site-kit `.kit-icon-btn.kit-theme-toggle`, its 20×20 sun/moon SVG paths, and family.js as the sole theme handler. Preserve `publy-theme` and the existing separate language handlers; initialize the stored/system theme before paint. Product form resets must not override kit button geometry; keep the homepage and generated user pages aligned. The public web prototype CSS is the source of the compatibility styles and generated copies. Static pages only in this slice; separately hosted setup/checkout/admin controls remain unchanged, and the shared icon-visibility rule is a candidate for moving to the next family distribution. No payment or entitlement behavior changes. Browser/keyboard acceptance pending.
+
+### 购买与账户页面
+
+[购买与账户原型](prototype/customer-account.html)使用官网的暖色强调与中性色。购买入口同时显示套餐价格和邮箱验证动作。Casdoor 的同一个邮箱验证表单完成登录与首次注册，无单独注册入口。官网开通按钮直达邮箱验证入口，已有会话直接进入账户页。验证后回到账户页查看权限、支付、连接公众号或管理 Key。普通情况下只显示一个账户的主操作。旧账户关联作为辅助操作保留。支付返回页和设置页都回到账户页。验证页面继续由 Casdoor 提供，账户页负责套餐和 Key 的操作。
+
+### 官网首屏的客户流程
+
+官网用三个相连的画面表示原稿、排版预览、公众号草稿箱。免费说明附在「我自己复制」动作，¥29 只出现在「让 Publy 送进草稿箱」动作。购买前的公众号权限说明靠近托管入口。官网保留家族站点导航与语言设置，账户、签名和计费的内部组件不进入首屏。
