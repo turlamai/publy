@@ -5,12 +5,13 @@
 <p>CLI, default themes, Obsidian and self-hosting remain free under their existing licences. Public hosted purchasing is open (Personal ¥29 per calendar month, no auto-renewal); there is no unlimited plan.</p>
 <p>The development plugin embeds its rendering assets in <code>main.js</code>. Three-file offline installation is under test; actual clean-vault installation and update acceptance remain open (<a href="https://github.com/turlamai/publy/issues/12">#12</a>, <a href="https://github.com/turlamai/publy/issues/15">#15</a>).</p>
 <h2 id="first-use-without-server-knowledge">First use without server knowledge</h2>
+<p>Open the <a href="https://publy-api.jrtx.site/workbench/">free browser workbench</a> to paste or open Markdown, review the layout and copy it into the WeChat editor. To deliver directly, choose <strong>Send to WeChat drafts with Publy</strong>, verify your email and open hosted delivery. Connect the Official Account, then use the new Publy Key in the workbench to select the account, review and confirm the draft.</p>
 <p>Follow the <a href="wechat.html?lang=en">step-by-step WeChat connection guide</a>: check official API permissions → open your service’s <code>/setup</code> → copy its egress IP → add the <strong>API IP whitelist</strong> in the official WeChat console → check and connect → configure Obsidian with the service root URL and Publy Key → explicitly approve one test draft and inspect it in WeChat.</p>
 <p>The guide includes official entry links, credential sources, concrete actions, success criteria, and recovery for whitelist errors, a new computer, unknown outcomes and paid-but-inactive access. Public hosted purchasing is open: Personal ¥29 per calendar month, bought at the official connection page. Do not pay just to connect or reset AppSecret merely to follow the guide.</p>
 <h3 id="replace-a-lost-hosted-api-key">Replace a lost hosted API Key</h3>
 <p>When your server shows <strong>Open account recovery</strong> on its setup page, follow it to link your account while you have the current Key. After linking, sign in to the same account to replace a lost Key. Save the replacement and update the Key in each client you use. If you lost the Key before linking, contact the operator privately for account verification.</p>
 <h2 id="platforms-and-installation">Platforms and installation</h2>
-<p>Use the developer CLI or the Obsidian plugin. Published release assets currently include the Obsidian plugin. A server needs stable outbound IP and the account’s actual official API permissions. The development server binds to loopback by default; use a protected HTTPS reverse proxy for remote access. If upgrading a direct network listener, adjust access or explicitly set <code>host</code>.</p>
+<p>Use the browser workbench, the developer CLI or the Obsidian plugin. Published release assets currently include the Obsidian plugin. A server needs stable outbound IP and the account’s actual official API permissions. The development server binds to loopback by default; use a protected HTTPS reverse proxy for remote access. If upgrading a direct network listener, adjust access or explicitly set <code>host</code>.</p>
 <p>Source builds require Node.js 22+, pnpm and Git; follow the <a href="https://github.com/turlamai/publy/blob/main/docs/guide.md">developer installation and setup</a>. Release assets do not constitute a deployed service.</p>
 <h2 id="obsidian-or-the-official-agent-skill">Obsidian or the official agent skill</h2>
 <p>Obsidian is the recommended editor and plugin experience. CLI and the official skill accept the original Markdown file independently of the editor. Use <code>check</code> and <code>preview</code> locally before confirming any draft delivery; neither submits a draft. Standard nested relative images and Obsidian embeds are supported. Original notes and their properties are preserved. The CLI is still a developer source build, not a qualified no-setup installer.</p>
@@ -71,12 +72,13 @@ private. See the <a href="https://github.com/turlamai/publy/blob/main/docs/opera
 <p>CLI、默认主题、Obsidian 和自托管按现行许可证保持免费。公开托管购买已开放（Personal ¥29/月，不自动续费）；不销售无限量套餐。</p>
 <p>开发版插件已将渲染资源嵌入 <code>main.js</code>。离线三文件安装仍在测试；真实干净笔记库的安装与更新验收尚未完成（<a href="https://github.com/turlamai/publy/issues/12">#12</a>、<a href="https://github.com/turlamai/publy/issues/15">#15</a>）。</p>
 <h2 id="第一次使用不用懂服务器">第一次使用：不用懂服务器</h2>
+<p>打开<a href="https://publy-api.jrtx.site/workbench/">网页免费排版台</a>，粘贴或打开 Markdown，预览后复制到公众号编辑器。需要直接投递时，从「让 Publy 送进草稿箱」验证邮箱并开通托管。连接公众号后，回到排版台使用新领的 Publy Key，选择公众号，核对并确认草稿。</p>
 <p>先按<a href="wechat.html?lang=zh">公众号连接手把手教程</a>完成：核对微信接口权限 → 打开自己服务的 <code>/setup</code> → 复制真实出口 IP → 在微信官方后台添加 <strong>API IP 白名单</strong> → 检查并连接 → 在 Obsidian 填服务根地址与 Publy Key → 明确确认后投递一篇测试草稿并到微信草稿箱检查。</p>
 <p>教程包含官方入口、每个凭据从哪里取得、该点哪里、成功的判断标准，以及白名单、换电脑、未知结果和支付未开通的恢复方法。公开托管已开放购买：Personal 每个自然月 ¥29，在官方连接页注册购买。不要为连接公众号提前付款，也不要重置 AppSecret 来跟随教程。</p>
 <h3 id="换发丢失的托管-api-key">换发丢失的托管 API Key</h3>
 <p>如果服务连接页显示<strong>打开账户恢复</strong>，请在当前 Key 仍可用时进入门户并绑定账号。绑定后，可登录同一账号换发丢失的 Key。请妥善保存新 Key 并更新各客户端中的配置。绑定前丢失 Key，请私下联系运营者核验账号。</p>
 <h2 id="平台与安装">平台与安装</h2>
-<p>目前可使用开发版 CLI 或 Obsidian 插件。当前发布附件包含 Obsidian 插件。服务端需要稳定出口 IP，以及公众号实际具备的官方 API 权限。开发版服务默认只监听本机；需要远程访问时请配置经过保护的 HTTPS 反向代理。旧版若直接对外监听，升级时需调整访问方式或明确设置 <code>host</code>。</p>
+<p>可使用网页排版台、开发版 CLI 或 Obsidian 插件。当前发布附件包含 Obsidian 插件。服务端需要稳定出口 IP，以及公众号实际具备的官方 API 权限。开发版服务默认只监听本机；需要远程访问时请配置经过保护的 HTTPS 反向代理。旧版若直接对外监听，升级时需调整访问方式或明确设置 <code>host</code>。</p>
 <p>源码构建需要 Node.js 22+、pnpm 和 Git；步骤见<a href="https://github.com/turlamai/publy/blob/main/docs/guide.zh-CN.md#%E5%87%86%E5%A4%87%E5%B7%A5%E4%BD%9C">开发版安装与配置</a>。发布附件不等于完整部署服务。</p>
 <h2 id="使用任意-markdown-编辑器或-agent">使用任意 Markdown 编辑器或 Agent</h2>
 <p>Obsidian 是唯一推荐编辑器与插件体验；CLI 与官方 Skill 独立接收 Markdown 文件，不依赖编辑器。本地检查与预览不联网、不创建草稿。支持源文件相对图片路径与 Obsidian 嵌入，不迁移笔记库。CLI 当前仍为开发者源码构建，普通用户一键安装包尚未验收。</p>
