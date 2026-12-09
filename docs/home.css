@@ -30,6 +30,16 @@
 .publy-web .journey-option--hosted { border-color: var(--kit-accent-strong); }
 .publy-web .journey-option h3 { margin: 0; font-size: 1.12rem; }
 .publy-web .journey-option p { margin: 6px 0 12px; color: var(--kit-text-2); }
+/* Long translated CTA labels must fit their card at narrow widths and zoom. */
+.publy-web .journey-option .kit-btn {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.publy-web .journey-option .kit-btn > span { min-width: 0; }
 .publy-web .journey-option strong { color: var(--kit-text); font-size: .9rem; }
 .publy-web .journey-option .journey-note { margin: 12px 0 0; font-size: .82rem; }
 .publy-web .journey-note a { text-decoration: underline; }
