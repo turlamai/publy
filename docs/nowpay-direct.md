@@ -46,3 +46,7 @@ Successful work consumes one slot exactly once. Pending, sending and unknown wor
 ## Acceptance boundary
 
 Synthetic tests cover socket identity binding, independent Permit verification, wrong nonce/service/product/subject, restart recovery, disabled purchase gates, current denial, request deduplication and atomic quota exhaustion. These do not prove a real Direct purchase or refund. Before public sales, record the real signed catalog result, a customer-confirmed purchase and exact active interval, restoration after restart, expiry/later purchase and the officially supported refund-to-withdrawal path. Basic Collection sandbox callbacks and refund tests are separate evidence. Retention/export, merchant limits, filing and real WeChat delivery gates remain in the existing launch issues. Do not claim them complete from library CI.
+
+For desktop checkout, Publy displays the PNG served by the provider's QR URL.
+The server follows only the observed Alipay image redirect and limits the response size and time.
+If the image is unavailable, the direct Alipay payment link remains available.

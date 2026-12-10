@@ -1,5 +1,5 @@
 // Synthetic socket/verifier boundaries; cryptographic fixtures are tested in racket/.
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import net from "node:net";
 import http from "node:http";
@@ -8,7 +8,38 @@ import os from "node:os";
 import path from "node:path";
 import { buildApp, loadServerConfig, type ServerConfig } from "./index.js";
 import { Store } from "./store.js";
-import { consultNowpayDirect } from "./nowpay-direct.js";
+import { consultNowpayDirect, nowpayPurchaseOptions } from "./nowpay-direct.js";
+
+const qrPage = "https://mobilecodec.alipay.com/show.htm?code=synthetic";
+const qrAsset = "https://tfsimg.alipay.com:443/images/mobilecodec/fixture";
+const qrImage = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a3p8AAAAASUVORK5CYII=";
+const qrImageUrl = "data:image/png;base64," + qrImage;
+
+function mockAlipayQr(t: TestContext) {
+  const fetchOriginal = globalThis.fetch;
+  t.mock.method(globalThis, "fetch", async (input: string | URL | Request, init?: RequestInit) => {
+    const url = String(input);
+    if (url === qrPage) {
+      assert.equal(init?.redirect, "manual");
+      return new Response(null, { status: 302, headers: { location: qrAsset } });
+    }
+    if (url === new URL(qrAsset).href) {
+      assert.equal(init?.redirect, "manual");
+      return new Response(Buffer.from(qrImage, "base64"), { headers: { "content-type": "image/png" } });
+    }
+    return fetchOriginal(input, init);
+  });
+}
+
+test("Direct checkout preserves the payment link when the QR redirect is outside the provider", async t => {
+  const fetch = t.mock.method(globalThis, "fetch", async () =>
+    new Response(null, { status: 302, headers: { location: "https://other.example/images/mobilecodec/fixture" } }));
+  const payment = await nowpayPurchaseOptions({
+    status: "purchase-required", purchaseUrl: "https://alipay.com/checkout", qrUrl: qrPage,
+  });
+  assert.equal(fetch.mock.callCount(), 1);
+  assert.deepEqual(payment, { status: "purchase-required", purchaseUrl: "https://alipay.com/checkout", qrDataUrl: undefined });
+});
 
 const unixIssuerOnly = { skip: process.platform === "win32" ? "The deployed Direct issuer is a Linux systemd Unix socket; Windows named pipes do not support its EOF half-close protocol." : false };
 
@@ -36,7 +67,7 @@ async function fixture() {
         observed_at: iso(now), fresh_until: iso(now + 30_000), revision: ++revision };
       socket.end(JSON.stringify({ version: 1, nonce: x.nonce, buyer_id: x.buyer_id, decision,
         credential: ext, purchase_url: "alipays://platformapi/startapp?appId=synthetic",
-        purchase_qr_code: "https://mobilecodec.alipay.com/client_download.htm?code=synthetic" }));
+        purchase_qr_code: qrPage }));
     });
   });
   await new Promise<void>(r => server.listen(socketPath, r));
@@ -46,7 +77,8 @@ async function fixture() {
     close: async () => { await new Promise<void>((r, reject) => server.close(e => e ? reject(e) : r())); fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } };
 }
 
-test("Direct uses only authenticated user IDs, restores accounts after restart and never repurchases active access", unixIssuerOnly, async () => {
+test("Direct uses only authenticated user IDs, restores accounts after restart and never repurchases active access", unixIssuerOnly, async t => {
+  mockAlipayQr(t);
   const f = await fixture();
   const config: ServerConfig = { port: 0, apiKey: "admin", accounts: [{ name: "operator", appId: "wx_synthetic", appSecret: "synthetic" }],
     dataDir: f.dir, secretKey: "a".repeat(64), hostedDirect: f.direct };
@@ -59,7 +91,7 @@ test("Direct uses only authenticated user IDs, restores accounts after restart a
     const status = () => app.inject({ method: "POST", url: "/v1/hosted/status", headers, payload: { buyer_id: "attacker" } });
     assert.equal((await status()).json().status, "purchase-required");
     assert.equal(f.buyers.at(-1), signup.userId);
-    assert.match((await status()).json().qrDataUrl, /^data:image\/png;base64,/);
+    assert.equal((await status()).json().qrDataUrl, qrImageUrl);
     f.setDecision("ALLOW");
     const active = await status();
     assert.equal(active.json().status, "active");
@@ -80,7 +112,8 @@ test("Direct uses only authenticated user IDs, restores accounts after restart a
   } finally { await app.close(); await f.close(); }
 });
 
-test("Email purchase keeps checkout and active entitlement on the verified buyer without a key", unixIssuerOnly, async () => {
+test("Email purchase keeps checkout and active entitlement on the verified buyer without a key", unixIssuerOnly, async t => {
+  mockAlipayQr(t);
   const f = await fixture();
   const socket = path.join(f.dir, "recovery.sock");
   const portalUrl = "https://account.example.test/customer";
@@ -120,7 +153,7 @@ test("Email purchase keeps checkout and active entitlement on the verified buyer
     const checkout = await post("/hosted-status", { account });
     assert.equal(checkout.status, 200);
     assert.equal(checkout.body.status, "purchase-required");
-    assert.match(String(checkout.body.qrDataUrl), /^data:image\/png;base64,/);
+    assert.equal(checkout.body.qrDataUrl, qrImageUrl);
     const buyer = f.buyers.at(-1);
     assert.ok(buyer);
     f.setDecision("ALLOW");

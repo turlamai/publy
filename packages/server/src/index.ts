@@ -25,8 +25,7 @@ import { requestHostedCheckout } from "./commerce-checkout-request.js";
 import { purchasePage, hostedPurchasePage, hostedResultPage } from "./pages.js";
 import { HOSTED_OFFERS, isHostedOfferId } from "./hosted-offers.js";
 import { checkHostedAdmission } from "./hosted-admission-service.js";
-import { consultNowpayDirect, type NowpayDirectConfig } from "./nowpay-direct.js";
-import QRCode from "qrcode";
+import { consultNowpayDirect, nowpayPurchaseOptions, type NowpayDirectConfig } from "./nowpay-direct.js";
 import { setupPage } from "./setup-page.js";
 import { adminPage } from "./admin-page.js";
 import { WORKBENCH_ORIGIN, workbenchCorsMethod, validWorkbenchPreflight } from "./workbench-cors.js";
@@ -768,11 +767,7 @@ export function buildApp(config: ServerConfig) {
     const decision = await directDecision(user);
     if (decision.status === "allowed") return { status: "active", validUntil: decision.validUntil,
       setupUrl: new URL("/setup", config.publicUrl).href };
-    if (decision.status === "purchase-required") {
-      const uri = decision.qrUrl ?? decision.purchaseUrl;
-      return { status: "purchase-required", purchaseUrl: decision.purchaseUrl,
-        qrDataUrl: uri ? await QRCode.toDataURL(uri, { width: 256, margin: 2 }) : undefined };
-    }
+    if (decision.status === "purchase-required") return nowpayPurchaseOptions(decision);
     return null;
   }
 
@@ -1066,11 +1061,7 @@ export function buildApp(config: ServerConfig) {
     if (caller.admin) return reply.code(403).send({ code: "CUSTOMER_ACCOUNT_REQUIRED" });
     const decision = await directDecision(caller.user);
     if (decision.status === "allowed") return { status: "active", plan: "personal", validFrom: decision.validFrom, validUntil: decision.validUntil };
-    if (decision.status === "purchase-required") {
-      const uri = decision.qrUrl ?? decision.purchaseUrl;
-      return { status: "purchase-required", purchaseUrl: decision.purchaseUrl,
-        qrDataUrl: uri ? await QRCode.toDataURL(uri, { width: 256, margin: 2 }) : undefined };
-    }
+    if (decision.status === "purchase-required") return nowpayPurchaseOptions(decision);
     return reply.code(decision.status === "unavailable" ? 503 : 403).send({ code: "HOSTED_ADMISSION_REQUIRED", status: decision.status });
   });
 
