@@ -20,7 +20,7 @@ Use HTTPS or a trusted private tunnel; keep the WeChat AppSecret on the server. 
 
 ## Installation status (2026-10-30)
 
-The current source tree and the latest **published** GitHub plugin release are both [0.8.7](https://github.com/turlamai/publy/releases/tag/0.8.7). Download `main.js`, `manifest.json`, `styles.css` and `versions.json` from that release for a three-file install, or unpack `publy-obsidian-0.8.7.zip` completely into your vault's `.obsidian/plugins/publy/` directory and enable the plugin. The 0.8.7 build embeds its renderer dependencies; no sidecar `node_modules/` or `fonts/` directory is needed.
+Install Publy from [Obsidian Community](https://community.obsidian.md/plugins/publy). For manual installation, copy `main.js`, `manifest.json`, and `styles.css` from the same plugin version on [GitHub Releases](https://github.com/turlamai/publy/releases) into your vault's `.obsidian/plugins/publy/` directory and enable the plugin. The bundle includes the offline renderer and fonts.
 
 **Publy is not yet confirmed as listed in the official Obsidian Community directory.** The directory installer downloads only `main.js`, `manifest.json` and `styles.css`. The 0.8.7 release ships the three-file candidate that passes the simulated offline installation gate; listing, plus a real clean-vault install/update from the directory, remains unverified. Do not treat a successful ZIP install or simulated test as a verified community-directory install. Track the [official-install compatibility blocker](https://github.com/turlamai/publy/issues/12) and [release / directory review status](https://github.com/turlamai/publy/issues/14).
 

@@ -1,6 +1,6 @@
 # Publy — Obsidian Community Directory 发布与审核（当前流程）
 
-> 当前状态（2026-11-28）：`0.8.8` 为最新发布（附三文件与 `SHA256SUMS.txt`），且已通过三平台干净库实机验收（#12）。`0.8.7` GitHub Release 已发布（tag `0.8.7`，commit `c0a3573`）。官方公开 `community-plugins.json` 仍未列出 `publy`。这只能说明**尚未公开上架**，不能从公开 API 推断“没提交／审核中／被拒”。开发者后台的私有审核结果需要登录后查看。本文件是发布检查表，不是通过审核的证明。
+> 截至 2026-12-10，Publy 0.8.9 已通过官方自动审核并在 [Obsidian 社区目录](https://community.obsidian.md/plugins/publy) 公开上架。后台报告无阻塞错误，构建逐字节复现成功。0.8.8 的三平台干净库实机证据见 #12。
 
 [English user guide](USER-GUIDE.md) · [中文使用指南](USER-GUIDE.zh-CN.md)
 
@@ -8,7 +8,7 @@
 
 - [#12](https://github.com/turlamai/publy/issues/12)：标准社区安装只获取 Release 的 `main.js`、`manifest.json`、`styles.css`。卡片/WASM/字体及 MathJax 已嵌入 `main.js`。**已用发布资产 0.8.8（SHA-256 与 `SHA256SUMS.txt` 一致）在 macOS/Windows 11/Ubuntu 26.04 的真实 Obsidian 桌面完成干净库三文件验收**（预览、卡片 1080×1440、数学、字体、复制、离线零外连、重启复验），证据见 [#12 评论](https://github.com/turlamai/publy/issues/12#issuecomment-7226487532)。
 - 已关闭的安全项 [#13](https://github.com/turlamai/publy/issues/13)：原生 HTML 预览安全边界经 [#24](https://github.com/turlamai/publy/pull/24)、[#41](https://github.com/turlamai/publy/pull/41) 和 [#43](https://github.com/turlamai/publy/pull/43) 加固；真实桌面验收仍由 #15 跟踪。
-- [#14](https://github.com/turlamai/publy/issues/14)：`0.8.7` Release 已从 main `c0a3573` 发布并通过下载校验；**剩余**是开发者后台的目录提交/审核，以及上架后的公开目录与干净库安装验证。
+- [#14](https://github.com/turlamai/publy/issues/14)：`0.8.7` Release 已从 main `c0a3573` 发布并通过下载校验；0.8.9 已完成目录审核和公开上架，目录安装复验继续由 #14 跟踪。
 - [#15](https://github.com/turlamai/publy/issues/15)：需要增补真实 Obsidian 桌面安装/交互测试；现有 Node stub 不是原生测试。
 
 不要为了让扫描“变绿”而删除卡片/安全功能，或把已经存在的旧 Release 资产冒充新版本。公开托管尚未开卖（[定价与权益](../PRICING.md)、[运行门禁](https://github.com/turlamai/publy/issues/8)）。

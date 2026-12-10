@@ -14,7 +14,7 @@ Editor-independent Markdown-to-WeChat draft publishing: local rendering and pref
 
 Compliance: Publy only uses official WeChat MP APIs. No account simulation, no browser automation.
 
-Status: the free browser workbench and hosted checkout are available. **Obsidian community-directory publication has not been verified**; the 0.8.7 GitHub Release is published, but a Community Directory listing and the directory-install acceptance do not exist yet. See [directory release readiness](docs/obsidian-submission.md) and [official-install blocker](https://github.com/turlamai/publy/issues/12).
+Status: the free browser workbench and hosted checkout are available. Install Publy from the [Obsidian Community Directory](https://community.obsidian.md/plugins/publy). Local previews and rich-text copy work offline. The desktop plugin reads local media and optional theme files and creates temporary render outputs. Its bundled renderer exceeds the 5 MB Obsidian Sync Standard per-file limit.
 
 **Use any Markdown file:** [English workflow and acceptance criteria](docs/editor-workflows.md) · [中文](docs/editor-workflows.zh-CN.md). Obsidian is optional; Publy does not require a particular editor. Obsidian still requires real clean-machine acceptance.
 

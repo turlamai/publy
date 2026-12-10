@@ -13,7 +13,7 @@
 
 合规：只走微信公众号官方 API，不做账号模拟，不做浏览器自动化。
 
-状态：网页排版台和托管购买已开放。**Obsidian 社区目录上架尚未验证**：0.8.7 GitHub Release 已发布，但目录上架与目录安装验收尚未完成。
+状态：网页排版台和托管购买已开放。可从 [Obsidian 社区目录](https://community.obsidian.md/plugins/publy) 安装 Publy。本地预览与富文本复制支持离线使用。桌面插件会读取本地素材与可选主题，并写入临时渲染产物。内嵌渲染器超过 Obsidian Sync Standard 的 5 MB 单文件限制。
 
 **使用任意 Markdown 文件：** [跨编辑器使用与商业级验收](docs/editor-workflows.zh-CN.md) · [English](docs/editor-workflows.md)。Obsidian 是可选入口，Publy 不依赖特定编辑器；还需真实干净电脑验收。
 

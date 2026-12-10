@@ -79,6 +79,7 @@ class Component {
   replaceChildren(...children) { this.children = children; }
   empty() { this.children = []; }
   createEl() { const el = new Component(); el.style = {}; el.setText = () => {}; return el; }
+  createDiv() { return this.createEl("div"); }
   appendChild() {}
   // Real Obsidian elements carry classList and the addClass/removeClass
   // helpers; settings-tab styling now goes through classes, so the stub must
@@ -153,6 +154,7 @@ class App {
   }
 }
 class Setting {
+  settingEl = new Component();
   setName() { return this; }
   setDesc() { return this; }
   addText() { return this; }
@@ -241,6 +243,7 @@ globalThis.fetch = async (url) => {
 // bundled renderer must neither call its loader nor replace its state.
 const hostMathJax = Object.freeze({ version: "host-mathjax", loader: Object.freeze({}) });
 globalThis.MathJax = hostMathJax;
+globalThis.window = { setTimeout, clearTimeout };
 const mainJs = path.join(pluginDir, "main.js");
 const req = createRequire(import.meta.url);
 const mod = req(path.resolve(mainJs));

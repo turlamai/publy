@@ -4,6 +4,7 @@
 import esbuild from "esbuild";
 import fs from "node:fs";
 import path from "node:path";
+import { brotliCompressSync, constants } from "node:zlib";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -40,6 +41,41 @@ module.exports = createHarfBuzz({ wasmBinary: binary.default ?? binary }).then(w
   },
 };
 
+// Compress only renderer data. The executable JavaScript remains inspectable.
+const embeddedRendererAssets = {
+  name: "publy-embedded-renderer-assets",
+  setup(build) {
+    build.onLoad({ filter: /\.(otf|wasm)$/ }, ({ path: file }) => {
+      const compressed = brotliCompressSync(fs.readFileSync(file), {
+        params: { [constants.BROTLI_PARAM_QUALITY]: 9 },
+      }).toString("base64");
+      return {
+        loader: "js",
+        contents: `module.exports = require("node:zlib").brotliDecompressSync(Buffer.from(${JSON.stringify(compressed)}, "base64"));`,
+      };
+    });
+  },
+};
+
+// Satori also ships for browsers, where the Node resolver is unavailable.
+// The desktop bundle can use a standard import without dynamic code execution.
+const satoriNodeImport = {
+  name: "publy-satori-node-import",
+  setup(build) {
+    build.onLoad({ filter: /[\\/]satori[\\/]dist[\\/]index\.js$/ }, ({ path: file }) => {
+      const source = fs.readFileSync(file, "utf8");
+      const dynamicImport = 'new Function("s","return import(s)")("node:dns/promises")';
+      if (!source.includes(dynamicImport)) {
+        throw new Error("Satori's DNS import changed; review the desktop bundle adapter.");
+      }
+      return {
+        loader: "js",
+        contents: source.replace(dynamicImport, 'import("node:dns/promises")'),
+      };
+    });
+  },
+};
+
 await esbuild.build({
   entryPoints: [path.join(here, "src", "main.ts")],
   bundle: true,
@@ -49,8 +85,8 @@ await esbuild.build({
   outfile: path.join(dist, "main.js"),
   sourcemap: false,
   external: ["obsidian", "electron", "@resvg/resvg-js"],
-  plugins: [embeddedHarfBuzz],
-  loader: { ".css": "text", ".otf": "binary", ".wasm": "binary" },
+  plugins: [embeddedHarfBuzz, embeddedRendererAssets, satoriNodeImport],
+  loader: { ".css": "text" },
   // MathJax's package bundle also supports a browser-global installation.
   // Obsidian owns that global and may expose a different loader API. Keep
   // both free and global.MathJax references local to this CJS plugin scope.

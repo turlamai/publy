@@ -1,12 +1,13 @@
 // Plugin settings UI. Local-only settings never need a server; the hosted
 // subscription is not sold, so no purchase action is offered here.
-import { App, Setting, PluginSettingTab, Notice, requestUrl } from "obsidian";
+import { App, Setting, PluginSettingTab, Notice, requestUrl, requireApiVersion, type SettingDefinitionRender } from "obsidian";
 import type PublyPlugin from "./main.js";
 import { t, setLanguage } from "./i18n.js";
 import { availableArticleThemes } from "./article-themes.js";
 
 export class PublySettingTab extends PluginSettingTab {
   plugin: PublyPlugin;
+  private legacyCleanup: (() => void)[] = [];
 
   constructor(app: App, plugin: PublyPlugin) {
     super(app, plugin);
@@ -14,115 +15,164 @@ export class PublySettingTab extends PluginSettingTab {
   }
 
   display(): void {
-    const { containerEl } = this;
-    containerEl.empty();
-
-    new Setting(containerEl).setName(t("setLang")).setDesc(t("setLangDesc")).addDropdown((drop) =>
-      drop
-        .addOptions({ auto: t("langAuto"), zh: "中文", en: "English" })
-        .setValue(this.plugin.settings.lang ?? "auto")
-        .onChange(async (v) => {
-          this.plugin.settings.lang = v as "auto" | "zh" | "en";
-          setLanguage(this.plugin.settings.lang);
-          await this.plugin.saveSettings();
-          new Notice(t("langReload"), 6000);
-          this.display();
-        }),
-    );
-
-    new Setting(containerEl).setName(t("setAutoPreview")).setDesc(t("setAutoPreviewDesc")).addToggle((tgl) =>
-      tgl.setValue(this.plugin.settings.autoPreview ?? false).onChange(async (v) => {
-        this.plugin.settings.autoPreview = v;
-        await this.plugin.saveSettings();
-        if (v) void this.plugin.previewCurrentNote();
-      }),
-    );
-
-    // setup guide — the first thing a new user sees
-    const intro = containerEl.createEl("div");
-    intro.classList.add("publy-settings-intro");
-    intro.createEl("div").setText(t("intro"));
-    const links = intro.createEl("div");
-    const mkLink = (text: string, url: string) => {
-      const a = links.createEl("a");
-      a.textContent = text;
-      a.href = url;
-      a.target = "_blank";
-    };
-    mkLink(t("guideLink"), "https://publy.jrtx.site/wechat.html");
-    links.classList.add("publy-settings-intro-links");
-
-    new Setting(containerEl).setName(t("setServer")).setDesc(t("setServerDesc")).addText((text) =>
-      text.setPlaceholder("https://…").setValue(this.plugin.settings.server).onChange(async (v) => {
-        this.plugin.settings.server = v.trim();
-        await this.plugin.saveSettings();
-      }),
-    );
-    new Setting(containerEl).setName(t("setKey")).setDesc(t("setKeyDesc")).addText((text) => {
-      text.setPlaceholder("publy_…").setValue(this.plugin.settings.apiKey).onChange(async (v) => {
-        this.plugin.settings.apiKey = v.trim();
-        await this.plugin.saveSettings();
-      });
-      text.inputEl.type = "password";
-    });
-    const acctSetting = new Setting(containerEl).setName(t("setAccount")).setDesc(t("setAccountDesc"));
-    void (async () => {
-      try {
-        const r = await this.plugin.apiGet<{ accounts?: { name: string }[] }>("/v1/accounts");
-        const names = (r.accounts ?? []).map((a) => a.name);
-        if (names.length === 0) throw new Error("no accounts");
-        const opts: Record<string, string> = {};
-        for (const n of names) opts[n] = n;
-        acctSetting.addDropdown((drop) =>
-          drop
-            .addOptions(opts)
-            .setValue(names.includes(this.plugin.settings.account) ? this.plugin.settings.account : names[0])
-            .onChange(async (v) => {
-              this.plugin.settings.account = v;
-              await this.plugin.saveSettings();
-            }),
-        );
-        if (!names.includes(this.plugin.settings.account)) {
-          this.plugin.settings.account = names[0];
-          await this.plugin.saveSettings();
-        }
-      } catch {
-        acctSetting.addText((text) =>
-          text.setPlaceholder(t("setAccountFallback")).setValue(this.plugin.settings.account).onChange(async (v) => {
-            this.plugin.settings.account = v.trim();
-            await this.plugin.saveSettings();
-          }),
-        );
+    this.hide();
+    this.containerEl.empty();
+    for (const definition of this.getSettingDefinitions()) {
+      if (definition.searchable === false) {
+        definition.renderIntro?.(this.containerEl);
+        continue;
       }
-    })();
-    new Setting(containerEl).setName(t("setMedia")).setDesc(t("setMediaDesc")).addText((text) =>
-      text.setPlaceholder(t("setMediaPlaceholder")).setValue(this.plugin.settings.mediaDir).onChange(async (v) => {
-        this.plugin.settings.mediaDir = v.trim();
-        await this.plugin.saveSettings();
-      }),
-    );
-    new Setting(containerEl).setName(t("setTheme")).setDesc(t("setThemeDesc")).addDropdown((drop) => {
-      // Obsidian's addOptions calls hasOwnProperty on its argument; our
-      // null-prototype lookup deliberately does not inherit that method.
-      for (const [id, label] of Object.entries(availableArticleThemes())) drop.addOption(id, label);
-      drop.setValue(this.plugin.settings.theme || "claude")
-        .onChange(async (v) => {
-          this.plugin.settings.theme = v;
-          await this.plugin.saveSettings();
-          // live re-render if the preview is open
-          if (this.plugin.app.workspace.getActiveFile()) void this.plugin.previewCurrentNote();
-        });
+      const row = new Setting(this.containerEl).setName(definition.name);
+      if (definition.desc) row.setDesc(definition.desc);
+      const cleanup = definition.render(row);
+      if (cleanup) this.legacyCleanup.push(cleanup);
+    }
+  }
+
+  hide(): void {
+    for (const cleanup of this.legacyCleanup.splice(0)) cleanup();
+  }
+
+  getSettingDefinitions(): PublySettingDefinition[] {
+    return [
+      {
+        name: t("setLang"),
+        desc: t("setLangDesc"),
+        render: (row) => {
+          row.addDropdown((drop) => drop
+            .addOptions({ auto: t("langAuto"), zh: "中文", en: "English" })
+            .setValue(this.plugin.settings.lang ?? "auto")
+            .onChange(async (value) => {
+              if (value !== "auto" && value !== "zh" && value !== "en") return;
+              this.plugin.settings.lang = value;
+              setLanguage(value);
+              await this.plugin.saveSettings();
+              new Notice(t("langReload"), 6000);
+              if (requireApiVersion("1.13.0")) this.update();
+              else this.display();
+            }));
+        },
+      },
+      {
+        name: t("setAutoPreview"),
+        desc: t("setAutoPreviewDesc"),
+        render: (row) => {
+          row.addToggle((toggle) => toggle.setValue(this.plugin.settings.autoPreview ?? false).onChange(async (value) => {
+            this.plugin.settings.autoPreview = value;
+            await this.plugin.saveSettings();
+            if (value) void this.plugin.previewCurrentNote();
+          }));
+        },
+      },
+      {
+        name: "",
+        searchable: false,
+        render: (row) => this.renderIntro(row.settingEl),
+        renderIntro: (container) => this.renderIntro(container),
+      },
+      this.textSetting("server", t("setServer"), t("setServerDesc"), "https://…"),
+      this.textSetting("apiKey", t("setKey"), t("setKeyDesc"), "publy_…"),
+      {
+        name: t("setAccount"),
+        desc: t("setAccountDesc"),
+        render: (row) => {
+          let active = true;
+          void this.renderAccounts(row, () => active);
+          return () => { active = false; };
+        },
+      },
+      this.textSetting("mediaDir", t("setMedia"), t("setMediaDesc"), t("setMediaPlaceholder")),
+      {
+        name: t("setTheme"),
+        desc: t("setThemeDesc"),
+        render: (row) => {
+          row.addDropdown((drop) => {
+            for (const [id, label] of Object.entries(availableArticleThemes())) drop.addOption(id, label);
+            drop.setValue(this.plugin.settings.theme || "claude")
+              .onChange(async (value) => {
+                this.plugin.settings.theme = value;
+                await this.plugin.saveSettings();
+                if (this.plugin.app.workspace.getActiveFile()) void this.plugin.previewCurrentNote();
+              });
+          });
+        },
+      },
+      {
+        name: t("setConn"),
+        desc: t("setConnDesc"),
+        render: (row) => {
+          const result = row.settingEl.createDiv({ cls: "publy-conn-result" });
+          row.addButton((button) => button.setButtonText(t("btnTest")).setCta().onClick(() => {
+            void this.testConnection(result);
+          }));
+        },
+      },
+    ];
+  }
+
+  private renderIntro(container: HTMLElement): void {
+    const intro = container.createDiv({ cls: "publy-settings-intro" });
+    intro.createDiv({ text: t("intro") });
+    const links = intro.createDiv({ cls: "publy-settings-intro-links" });
+    links.createEl("a", {
+      text: t("guideLink"),
+      href: "https://publy.jrtx.site/wechat.html",
+      attr: { target: "_blank", rel: "noopener noreferrer" },
     });
-    const connResult = containerEl.createEl("div");
-    connResult.classList.add("publy-conn-result");
-    new Setting(containerEl)
-      .setName(t("setConn"))
-      .setDesc(t("setConnDesc"))
-      .addButton((btn) =>
-        btn.setButtonText(t("btnTest")).setCta().onClick(() => {
-          void this.testConnection(connResult);
-        }),
-      );
+  }
+
+  private textSetting(key: "server" | "apiKey" | "mediaDir", name: string, desc: string, placeholder: string): PublySettingDefinition {
+    return {
+      name,
+      desc,
+      render: (row) => {
+        row.addText((text) => {
+          if (key === "apiKey") text.inputEl.type = "password";
+          text.setPlaceholder(placeholder).setValue(this.plugin.settings[key]).onChange(async (value) => {
+            this.plugin.settings[key] = value.trim();
+            await this.plugin.saveSettings();
+          });
+        });
+      },
+    };
+  }
+
+  private async renderAccounts(row: Setting, active: () => boolean): Promise<void> {
+    const { server, apiKey } = this.plugin.settings;
+    try {
+      const response = await this.plugin.apiGet<{ accounts?: { name: string }[] }>("/v1/accounts");
+      if (!active()) return;
+      if (server !== this.plugin.settings.server || apiKey !== this.plugin.settings.apiKey) {
+        this.renderAccountFallback(row);
+        return;
+      }
+      const names = (response.accounts ?? []).map((account) => account.name);
+      if (!names.length) throw new Error("no accounts");
+      const account = names.includes(this.plugin.settings.account) ? this.plugin.settings.account : names[0];
+      row.addDropdown((drop) => {
+        for (const name of names) drop.addOption(name, name);
+        drop.setValue(account).onChange(async (value) => {
+          this.plugin.settings.account = value;
+          await this.plugin.saveSettings();
+        });
+      });
+      if (this.plugin.settings.account !== account) {
+        this.plugin.settings.account = account;
+        await this.plugin.saveSettings();
+      }
+    } catch {
+      if (!active()) return;
+      this.renderAccountFallback(row);
+    }
+  }
+
+  private renderAccountFallback(row: Setting): void {
+    row.addText((text) => text.setPlaceholder(t("setAccountFallback"))
+      .setValue(this.plugin.settings.account)
+      .onChange(async (value) => {
+        this.plugin.settings.account = value.trim();
+        await this.plugin.saveSettings();
+      }));
   }
 
   private async testConnection(resultEl: HTMLElement): Promise<void> {
@@ -159,3 +209,8 @@ export class PublySettingTab extends PluginSettingTab {
     }
   }
 }
+
+type PublySettingDefinition = Omit<SettingDefinitionRender, "render"> & {
+  render: (row: Setting) => void | (() => void);
+  renderIntro?: (container: HTMLElement) => void;
+};
