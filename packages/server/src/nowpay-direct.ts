@@ -1,5 +1,6 @@
 import net from "node:net";
 import crypto from "node:crypto";
+import QRCode from "qrcode";
 import { verifyHostedAdmission } from "./hosted-admission.js";
 import type { HostedEntitlementFence } from "./hosted-entitlement-fence.js";
 
@@ -52,6 +53,59 @@ function purchaseUrl(value: unknown, qr = false): string | undefined {
     if (url.protocol === "alipays:" && url.hostname === "platformapi" && url.pathname === "/startapp") return value;
     if (url.protocol === "https:" && (url.hostname === "alipay.com" || url.hostname.endsWith(".alipay.com"))) return value;
   } catch { /* Provider failure is never a reason to follow an arbitrary URL. */ }
+}
+
+const QR_IMAGE_LIMIT = 20 * 1024;
+const PNG_HEADER = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+
+async function alipayQrImage(value: string): Promise<string | undefined> {
+  try {
+    const page = new URL(value);
+    if (page.origin !== "https://mobilecodec.alipay.com" || page.pathname !== "/show.htm" ||
+        page.username || page.password || page.hash) return;
+    const options = { redirect: "manual", signal: AbortSignal.timeout(4000) } as const;
+    let response = await fetch(page, options);
+    if ([301, 302, 303, 307, 308].includes(response.status)) {
+      const location = response.headers.get("location");
+      await response.body?.cancel();
+      if (!location) return;
+      const asset = new URL(location, page);
+      if (asset.origin !== "https://tfsimg.alipay.com" || asset.username || asset.password || asset.hash ||
+          !/^[/]images[/]mobilecodec[/][A-Za-z0-9_-]+$/.test(asset.pathname)) return;
+      response = await fetch(asset, options);
+    }
+    if (!response.ok || response.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "image/png" ||
+        Number(response.headers.get("content-length")) > QR_IMAGE_LIMIT || !response.body) {
+      await response.body?.cancel();
+      return;
+    }
+    const reader = response.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.length;
+        if (size > QR_IMAGE_LIMIT) return;
+        chunks.push(value);
+      }
+    } finally {
+      await reader.cancel();
+    }
+    const image = Buffer.concat(chunks, size);
+    if (!image.subarray(0, PNG_HEADER.length).equals(PNG_HEADER)) return;
+    return "data:image/png;base64," + image.toString("base64");
+  } catch {
+    // Leave the direct payment link available if Alipay's image is unavailable.
+  }
+}
+
+export async function nowpayPurchaseOptions(decision: Extract<NowpayDirectResult, { status: "purchase-required" }>) {
+  const { purchaseUrl, qrUrl } = decision;
+  const qrDataUrl = qrUrl ? await alipayQrImage(qrUrl) :
+    purchaseUrl ? await QRCode.toDataURL(purchaseUrl, { width: 256, margin: 2 }) : undefined;
+  return { status: "purchase-required" as const, purchaseUrl, qrDataUrl };
 }
 
 export async function consultNowpayDirect(config: NowpayDirectConfig, buyerId: string,
