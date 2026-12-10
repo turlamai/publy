@@ -245,14 +245,14 @@ Owner requested the same day/night control as jrtx.site. Static public website p
 
 ### 官网首屏的客户流程
 
-官网用三个相连的画面表示原稿、排版预览、公众号草稿箱。免费说明附在「我自己复制」动作，¥29 只出现在「让 Publy 送进草稿箱」动作。购买前的公众号权限说明靠近托管入口。官网保留家族站点导航与语言设置，账户、签名和计费的内部组件不进入首屏。
+官网用同一篇文章展示免费排版和 ¥29 托管投递。购买前的公众号权限说明靠近托管入口。官网保留家族站点导航与语言设置，账户、签名和计费的内部组件不进入首屏。
 
 #### 两条交稿路径的首页预览
 
 [首页可点击预览](prototype/homepage-delivery.html)基于 `6dedd65` 和家族设计规范
 `2026-11-26-temperament-profiles`。从仓库根目录运行
 `python3 -m http.server 8429 --bind 127.0.0.1`，打开
-`/design/prototype/homepage-delivery.html?lang=zh`。这一版供评审，官网实现仍以当前发布页为准。
+`/design/prototype/homepage-delivery.html?lang=zh`。正式首页采用这份预览的布局与示意图。
 
 - 第一轮把免费复制与 ¥29 托管放在同一篇文章中对照。免费入口直达排版台，
   付费说明讲清首次连接、之后在 Publy 确认投递、到微信后台检查和发布。自部署放在比较区后单独说明。
@@ -279,6 +279,6 @@ Owner requested the same day/night control as jrtx.site. Static public website p
 `2026-10-auth-1`。预览验收覆盖真实剪贴板、首屏无价格、开通跳转、返回时原稿和焦点、
 已有 Key 的确认投递、未知结果恢复及窄屏。付费提交用合成服务验证。
 
-官网直接打开免费排版台。交稿区并排呈现手动复制、Publy 托管投递与自建服务器投递。
-托管卡标明 ¥29 和 Publy 提供的服务器，开源自托管卡说明需要自行承担服务器与运维，
+官网直接打开免费排版台。交稿区对照免费复制和 ¥29 托管投递，托管卡靠近购买入口展示公众号权限要求。
+自部署在对照区下方说明服务器和运维由使用者承担，
 并指向对应语言的部署指南。网页版对接 Publy 托管服务，自托管接入使用 Obsidian 或 CLI。
