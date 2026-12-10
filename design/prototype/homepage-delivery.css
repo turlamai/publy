@@ -87,7 +87,7 @@ html[lang="zh-CN"] .delivery-hero em { font-style: normal; }
   object-fit: cover;
   object-position: top;
 }
-.delivery-draft-placeholder {
+.delivery-draft-illustration {
   display: grid;
   place-items: center;
   min-height: 10rem;
