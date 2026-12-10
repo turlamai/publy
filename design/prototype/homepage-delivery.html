@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-kit-id="publy" class="publy-web">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Publy — 从笔记到公众号草稿</title>
+    <meta name="description" content="用你熟悉的编辑器写 Markdown。Publy 本地预览排版、投递前检查拦截问题，并把排版好的文章送到微信公众号草稿箱。">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#D97757">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Publy">
+    <meta property="og:title" content="Publy — From your notes to a WeChat draft">
+    <meta property="og:description" content="Write in the editor you already use. Publy previews your Markdown locally, checks it before delivery, and sends a carefully formatted draft to your WeChat Official Account.">
+    <meta property="og:url" content="https://publy.jrtx.site/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Publy — From your notes to a WeChat draft">
+    <meta name="twitter:description" content="Write in the editor you already use. Publy previews your Markdown locally, checks it before delivery, and sends a carefully formatted draft to your WeChat Official Account.">
+
+    <!-- Theme pre-paint: apply before the stylesheet paints, no flash. -->
+    <script>
+        (function () {
+            var t;
+            try { t = localStorage.getItem('publy-theme'); } catch (e) {}
+            if (t !== 'dark' && t !== 'light') {
+                t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.dataset.theme = t;
+            var l;
+            try { l = new URLSearchParams(location.search).get('lang'); if (l === 'zh' || l === 'en') localStorage.setItem('publy-lang-override-v2', l); else l = localStorage.getItem('publy-lang-override-v2'); } catch (e) {}
+            if (l !== 'zh' && l !== 'en') {
+                l = (navigator.language || 'zh').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+            }
+            document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
+        })();
+    </script>
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2217%22%20fill%3D%22%23D97757%22%2F%3E%3Cpath%20d%3D%22M32%2048V18M20%2029l12-12%2012%2012%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+    <link rel="stylesheet" href="../../docs/family.css">
+    <link rel="stylesheet" href="homepage-delivery.css"><link rel="stylesheet" href="../../docs/web.css"><!-- per-site sections only (site.css belongs to the subpages) -->
+    <script src="../../docs/family.js" defer></script>
+</head>
+
+<body>
+    <header class="kit-nav">
+        <div class="kit-container kit-nav-inner">
+            <a class="kit-brand" href="#top">
+                <svg class="kit-brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="17" fill="#D97757"/><path d="M32 48V18M20 29l12-12 12 12" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Publy</span>
+            </a>
+            <nav class="kit-nav-links"><a href="../../docs/start.html"><span data-i18n="nav.start">开始使用</span></a><a href="#hosted-demo"><span data-i18n="nav.buy">一键投递</span></a><a href="https://account.jrtx.site/customer"><span data-i18n="nav.setup">我的账户</span></a></nav>
+            <div class="kit-nav-actions">
+                <div class="kit-lang">
+                    <button class="kit-lang-btn" type="button" aria-haspopup="true" aria-expanded="false">
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M1.8 8h12.4M8 1.8c-4.6 4-4.6 8.4 0 12.4 4.6-4 4.6-8.4 0-12.4z"/></svg>
+                        <span class="kit-lang-current">简体中文</span>
+                    </button>
+                    <ul class="kit-lang-menu">
+                        <li><button type="button" data-kit-lang="zh">简体中文</button></li>
+                        <li><button type="button" data-kit-lang="en">English</button></li>
+                    </ul>
+                </div>
+                <button class="kit-icon-btn kit-theme-toggle" type="button" aria-pressed="false" aria-label="Theme">
+                    <svg class="kit-icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="4"/><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M16 4l-1.4 1.4M5.4 14.6L4 16"/></svg>
+                    <svg class="kit-icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="top">
+<section class="kit-hero delivery-hero" aria-labelledby="headline">
+  <div class="kit-container">
+    <h1 id="headline"><span data-i18n="hero.title">Markdown 排版免费。</span><br><em class="kit-accent-word" data-i18n="hero.target">草稿也能直接送达。</em></h1>
+    <p class="kit-lead" data-i18n="hero.lead">把写好的 Markdown 排成微信公众号文章。排好后，你可以自己复制粘贴，也可以让 Publy 直接送进公众号草稿箱。</p>
+    <div class="delivery-actions">
+      <a class="kit-btn kit-btn--primary" href="https://publy-api.jrtx.site/workbench/" data-i18n="free.start">开始免费排版</a>
+      <a class="kit-btn kit-btn--secondary" href="#hosted-demo" data-i18n="hero.demo">看看 ¥29 托管 ↓</a>
+    </div>
+  </div>
+</section>
+<section class="kit-container delivery-demo" id="example" tabindex="-1" aria-labelledby="example-title">
+  <header class="delivery-demo-heading">
+    <h2 id="example-title" data-i18n="demo.title">同一篇文章，两种交稿方式</h2>
+    <a href="https://github.com/turlamai/publy/blob/main/docs/wechat-setup.zh-CN.md" data-i18n="demo.source">阅读示例原文 ↗</a>
+  </header>
+  <div class="delivery-grid">
+    <article class="delivery-path">
+      <div class="delivery-media">
+        <div class="delivery-media-label" data-i18n="demo.preview">Publy 排版台</div>
+        <img src="homepage-workbench.webp" width="1094" height="546" alt="Publy 排版台对《从零连接微信公众号》的实际排版预览" data-i18n-attr="alt" data-i18n-key="demo.alt">
+      </div>
+      <div class="delivery-copy">
+        <h3 data-i18n="free.title">自己复制到公众号</h3>
+        <p class="delivery-price" data-i18n="free.price">免费 · 无需登录</p>
+        <p data-i18n="free.desc">在 Publy 选样式、看预览、复制排好的正文。再打开公众号编辑器粘贴，自己保存草稿。</p>
+        <a class="kit-btn kit-btn--secondary" href="https://publy-api.jrtx.site/workbench/" data-i18n="free.start">开始免费排版</a>
+      </div>
+    </article>
+    <article class="delivery-path delivery-path--hosted" id="hosted-demo" tabindex="-1" aria-labelledby="hosted-demo-title">
+      <div class="delivery-media">
+        <div class="delivery-media-label" data-i18n="demo.drafts">微信公众号草稿箱</div>
+        <div class="delivery-draft-placeholder">
+          <div class="delivery-draft-sample">
+            <span class="delivery-draft-state" data-i18n="demo.kind">草稿示意</span>
+            <p lang="zh-CN">从零连接微信公众号</p>
+            <small data-i18n="demo.pending">预览占位 · 待换后台实拍</small>
+          </div>
+        </div>
+      </div>
+      <div class="delivery-copy">
+        <h3 id="hosted-demo-title" data-i18n="paid.title">让 Publy 送进草稿箱</h3>
+        <p class="delivery-price" data-i18n="paid.price">¥29／自然月</p>
+        <p data-i18n="paid.desc">首次连接公众号后，在 Publy 确认投递，打开微信后台就能看到草稿。检查后由你发布。</p>
+        <p class="delivery-terms" data-i18n="paid.terms">支持 1 个公众号，每月 30 次成功投递，手动续费。</p>
+        <a class="delivery-requirements" href="../../docs/wechat.html" data-i18n="paid.check">购买前，确认草稿和素材上传权限 ↗</a>
+        <a class="kit-btn kit-btn--primary" href="https://account.jrtx.site/customer/login" data-i18n="paid.buy">用邮箱开通托管</a>
+      </div>
+    </article>
+  </div>
+  <aside class="delivery-selfhost" aria-labelledby="selfhost-title">
+    <div>
+      <h2 id="selfhost-title" data-i18n="selfhost.title">有自己的服务器？可以免费自部署</h2>
+      <p data-i18n="selfhost.desc">Publy 服务端开源。部署到自己的服务器后，可用 Obsidian 插件或命令行投递，服务器费用和运维由你负责。</p>
+    </div>
+    <a href="https://github.com/turlamai/publy/blob/main/docs/guide.zh-CN.md#自托管服务器" data-en-href="https://github.com/turlamai/publy/blob/main/docs/guide.md#configure-your-server" data-i18n="selfhost.guide">查看自部署指南 ↗</a>
+  </aside>
+</section>
+</main>
+
+    <footer class="kit-footer compact-footer"><div class="kit-container"><div class="compact-footer-links"><strong>Publy</strong><a href="../../docs/user-guide.html"><span data-i18n="footer.guide">使用指南</span></a><a href="../../docs/wechat.html"><span data-i18n="footer.setup">配置指南</span></a><a href="../../docs/hosted.html"><span data-i18n="footer.price">服务详情</span></a><a href="../../docs/api.html"><span data-i18n="footer.api">API</span></a><a href="../../docs/privacy.html"><span data-i18n="footer.privacy">隐私</span></a><a href="../../docs/terms.html"><span data-i18n="footer.terms">条款</span></a><a href="https://github.com/turlamai/publy">GitHub</a><a href="https://jrtx.site/"><span data-i18n="footer.family">全部产品</span></a></div></div></footer>
+
+    <!-- Dictionaries: zh canonical, en complete. -->
+    <script type="application/json" id="kit-i18n">{
+  "__meta__": {
+    "zh": {
+      "title": "Publy — 从笔记到公众号草稿",
+      "description": "用你熟悉的编辑器写 Markdown。Publy 本地预览排版、投递前检查拦截问题，并把排版好的文章送到微信公众号草稿箱。"
+    },
+    "en": {
+      "title": "Publy — From your notes to a WeChat draft",
+      "description": "Write in the editor you already use. Publy previews your Markdown locally, checks it before delivery, and sends a carefully formatted draft to your WeChat Official Account."
+    }
+  },
+  "zh": {
+    "nav.start": "开始使用",
+    "nav.buy": "一键投递",
+    "nav.setup": "我的账户",
+    "footer.guide": "使用指南",
+    "footer.setup": "配置指南",
+    "footer.price": "服务详情",
+    "footer.api": "API",
+    "footer.privacy": "隐私",
+    "footer.terms": "条款",
+    "footer.family": "全部产品",
+    "hero.title": "Markdown 排版免费。",
+    "hero.target": "草稿也能直接送达。",
+    "hero.lead": "把写好的 Markdown 排成微信公众号文章。排好后，你可以自己复制粘贴，也可以让 Publy 直接送进公众号草稿箱。",
+    "free.title": "自己复制到公众号",
+    "free.price": "免费 · 无需登录",
+    "free.desc": "在 Publy 选样式、看预览、复制排好的正文。再打开公众号编辑器粘贴，自己保存草稿。",
+    "free.start": "开始免费排版",
+    "paid.title": "让 Publy 送进草稿箱",
+    "paid.price": "¥29／自然月",
+    "paid.desc": "首次连接公众号后，在 Publy 确认投递，打开微信后台就能看到草稿。检查后由你发布。",
+    "paid.buy": "用邮箱开通托管",
+    "selfhost.title": "有自己的服务器？可以免费自部署",
+    "selfhost.desc": "Publy 服务端开源。部署到自己的服务器后，可用 Obsidian 插件或命令行投递，服务器费用和运维由你负责。",
+    "selfhost.guide": "查看自部署指南 ↗",
+    "demo.title": "同一篇文章，两种交稿方式",
+    "demo.source": "阅读示例原文 ↗",
+    "demo.preview": "Publy 排版台",
+    "demo.drafts": "微信公众号草稿箱",
+    "demo.kind": "草稿示意",
+    "demo.pending": "预览占位 · 待换后台实拍",
+    "paid.terms": "支持 1 个公众号，每月 30 次成功投递，手动续费。",
+    "paid.check": "购买前，确认草稿和素材上传权限 ↗",
+    "hero.demo": "看看 ¥29 托管 ↓",
+    "demo.alt": "Publy 排版台对《从零连接微信公众号》的实际排版预览"
+  },
+  "en": {
+    "nav.start": "Get started",
+    "nav.buy": "Draft delivery",
+    "nav.setup": "My account",
+    "footer.guide": "User guide",
+    "footer.setup": "Setup guide",
+    "footer.price": "Plan details",
+    "footer.api": "API",
+    "footer.privacy": "Privacy",
+    "footer.terms": "Terms",
+    "footer.family": "All products",
+    "hero.title": "Format Markdown for free.",
+    "hero.target": "Send ready-to-review WeChat drafts.",
+    "hero.lead": "Turn your Markdown into a formatted WeChat article. Paste it into WeChat yourself, or let Publy send it straight to your drafts.",
+    "free.title": "Copy into WeChat yourself",
+    "free.price": "Free · No sign-in",
+    "free.desc": "Choose a style, preview your article, and copy the formatted content. Paste it into the WeChat editor and save your draft.",
+    "free.start": "Start formatting free",
+    "paid.title": "Let Publy send your draft",
+    "paid.price": "¥29 per calendar month",
+    "paid.desc": "Connect your account once. Confirm delivery in Publy, then open WeChat to review the draft and publish it when ready.",
+    "paid.buy": "Get hosted delivery by email",
+    "selfhost.title": "Already have a server? Self-host Publy for free",
+    "selfhost.desc": "Deploy the open-source Publy server and send drafts from Obsidian or the command line. You run and pay for the server.",
+    "selfhost.guide": "View the self-hosting guide ↗",
+    "hero.demo": "See ¥29 hosted delivery ↓",
+    "demo.title": "One article, two ways to finish it",
+    "demo.source": "Read the source article (Chinese) ↗",
+    "demo.preview": "Publy Workbench",
+    "demo.drafts": "WeChat Official Account drafts",
+    "demo.kind": "Draft illustration",
+    "demo.pending": "Preview placeholder for a WeChat screenshot",
+    "demo.alt": "Actual Publy Workbench preview of a Chinese article on connecting a WeChat Official Account",
+    "paid.terms": "One Official Account, 30 successful deliveries per month, and manual renewal.",
+    "paid.check": "Check draft and media upload permissions before buying ↗"
+  }
+}</script>
+
+    <!-- Download config: one platform-agnostic artifact — the Obsidian plugin zip.
+         The same pattern is registered for every platform so the resolver hands
+         each desktop UA the exact release asset (no versioned URL in markup). -->
+    <script type="application/json" id="kit-download">
+    {
+        "repo": "turlamai/publy",
+        "assets": {
+            "mac": "publy-obsidian-{v}.zip",
+            "win": "publy-obsidian-{v}.zip",
+            "linux": "publy-obsidian-{v}.zip"
+        }
+    }
+    </script>
+</body>
+
+</html>
