@@ -135,6 +135,32 @@ try {
   assert.equal(configResult.submitted, false);
   assert.ok(!jsonSet.stdout.includes(jsonSecret));
   assert.equal(JSON.parse(fs.readFileSync(jsonConfig, "utf8")).api_key, jsonSecret);
+
+  const pipedKey = "fixture-key-fed-through-stdin";
+  const setThroughStdin = (args, input) => spawnSync(process.execPath,
+    [entrypoint, "config", "set", ...args, "--stdin", "--json"], {
+      input, encoding: "utf8", timeout: 25000,
+      env: { ...process.env, PUBLY_CONFIG: jsonConfig },
+    });
+  const stdinSet = setThroughStdin(["api_key"], pipedKey + "\r\n");
+  assert.equal(stdinSet.status, 0, stdinSet.stderr);
+  assert.equal(JSON.parse(stdinSet.stdout).code, "CONFIG_SAVED");
+  assert.ok(!(stdinSet.stdout + stdinSet.stderr).includes(pipedKey));
+  const pipedConfig = fs.readFileSync(jsonConfig, "utf8");
+  assert.equal(JSON.parse(pipedConfig).api_key, pipedKey);
+  for (const [args, input] of [
+    [["api_key"], ""],
+    [["api_key"], pipedKey + "\nsecond-line\n"],
+    [["api_key"], pipedKey.repeat(300)],
+    [["api_key", pipedKey], pipedKey],
+    [["server"], pipedKey],
+  ]) {
+    const rejected = setThroughStdin(args, input);
+    assert.equal(rejected.status, 1, rejected.stderr);
+    assert.equal(JSON.parse(rejected.stdout).code, "CONFIG_STDIN_INVALID");
+    assert.ok(!(rejected.stdout + rejected.stderr).includes(pipedKey));
+    assert.equal(fs.readFileSync(jsonConfig, "utf8"), pipedConfig);
+  }
   const badJsonSet = spawnSync(process.execPath,
     [entrypoint, "config", "set", "unrecognized_key", jsonSecret, "--json"], {
       encoding: "utf8", timeout: 25000,

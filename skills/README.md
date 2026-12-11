@@ -1,9 +1,41 @@
-# Publy agent skill
+# Send WeChat drafts with an agent
 
-[简体中文](README.zh-CN.md)
+[简体中文](README.zh-CN.md) · [Read the `publy-publish` skill](publy-publish/SKILL.md)
 
-[`publy-publish/SKILL.md`](publy-publish/SKILL.md) is a portable instruction file for agents that support this skill format. It uses the Publy CLI and Markdown files; Obsidian is the recommended editor; the CLI and skill are editor-independent. It does not install Publy, add accounts, or grant permission to create drafts.
+Give your agent a Markdown file to check its attachments, preview the layout, and send it to the WeChat Official Account draft box you choose. Use any editor. The skill and local preview are free. For draft delivery, choose [Publy hosting](https://publy.jrtx.site/hosted.html) at ¥29 per calendar month or run the [open-source server](../docs/guide.md#configure-your-server) on your own infrastructure.
 
-Install the Publy CLI separately using the current [user guide](../docs/USER-GUIDE.md). For Codex, copy the `publy-publish` folder into `~/.codex/skills/` and restart or reload skills if needed. For another agent, consult its instructions for the location and support of `SKILL.md`; if it cannot load skills, supply the file as workflow instructions only if that agent supports user-provided instructions. Do not assume every agent discovers this folder automatically. Check `publy capabilities --json` against the installed version before relying on optional features.
+## Install once
 
-Ask the agent to preview a specific Markdown file, or authorize it to create a draft for that file in a named WeChat account. The skill never authorizes public publication. Original files remain in place; generated previews are local artifacts to review and remove when no longer needed.
+1. Install Node.js 22+, pnpm 11, and Git. Build the CLI from the [official Publy repository](https://github.com/turlamai/publy). The CLI currently requires a source build.
+
+   ```sh
+   git clone https://github.com/turlamai/publy.git
+   cd publy
+   pnpm install --frozen-lockfile
+   pnpm -r build
+   node packages/cli/dist/index.js capabilities --json
+   ```
+
+2. Copy the repository's `skills/publy-publish` directory into your agent's skill directory. For Codex, use `~/.agents/skills/` for your own skills or `.agents/skills/` in the current project. For Claude Code, use `~/.claude/skills/` or `.claude/skills/`, respectively. Start a new session if needed. If `publy` is not on PATH, give the agent the absolute path to the built `packages/cli/dist/index.js` so it can call the CLI with `node`.
+
+## Try it with a note
+
+Start with an article that already has a local image or supply a local cover file.
+
+> Use publy-publish to preview article.md as a WeChat article with cover.png as the cover. Show me the preview.
+
+Local review needs no account. For delivery, follow the [WeChat connection guide](../docs/wechat-setup.md) and configure Publy in your local CLI. Use `https://publy-api.jrtx.site` for Publy hosting or your own service URL for self-hosting. Use the account name shown on your connection page.
+
+```sh
+publy config set server https://publy-api.jrtx.site
+publy account add "My WeChat account"
+publy account list --json
+```
+
+When using the built Node entrypoint, replace `publy` above with `node "/absolute/path/to/publy/packages/cli/dist/index.js"`. [Save the Publy Key in your own terminal](../docs/guide.md#save-the-publy-key-in-your-own-terminal) with masked input. The agent uses the configured key. Enter your WeChat AppSecret on the account connection page.
+
+After reviewing the preview, explicitly ask for delivery.
+
+> Send article.md to the draft box for “My WeChat account” using the layout and cover we just reviewed.
+
+Open the account's WeChat draft box to verify. If the result is unknown, have the agent look up the original request ID and check for an existing draft before trying again.
