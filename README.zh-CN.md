@@ -6,7 +6,7 @@
 
 [English](README.md) · **中文**
 
-- **专注 Obsidian 写作。** 插件是推荐入口，也可由 Agent 或命令行直接使用原始文件。用 `publy check a.md` 检查图片与封面，再决定是否预览和投递草稿。当前 CLI 仍是开发者源码构建版本。
+- **让 Agent 投递草稿。** 把 Markdown 文件交给 Agent，预览排版后，让它按你的指令送进指定公众号草稿箱。使用[官方 Publy 技能](skills/README.zh-CN.md)和从源码构建的 CLI。
 - **图片消息是一等公民。** `publy card post.md` 确定性渲染主题化 3:4 卡片——像素级正确的汉字，秒级出图，不靠 AI 生图。
 - **无需 npm 主题发布。** 内置主题可离线使用；CLI 开发版支持创建、添加、预览、更新和删除纯内容文章主题包，HTTPS 下载必须提供 SHA-256。Obsidian 可选择通过校验的本地主题；目前没有签名主题下载或安装目录，详见[使用指南](docs/USER-GUIDE.zh-CN.md#使用独立文章主题cli-开发版)。
 - **开源核心，不做锁定。** CLI 与自托管 server 开源（AGPL-3.0），与云服务同一协议。可选的官方托管提供稳定出口 IP，并把文章投递到你的公众号草稿箱。
@@ -27,7 +27,7 @@ CLI、默认主题、Obsidian 和自托管按现行许可证保持免费。Perso
 | --- | --- | --- |
 | [网页免费排版台](https://publy-api.jrtx.site/workbench/) | 即开即用 | 浏览器和 Markdown。排版和复制无需登录。 |
 | [Obsidian 插件](https://publy.jrtx.site/start.html?lang=zh) | 约 5 分钟 | Obsidian 桌面版 1.7.2+；仅草稿投递时需要服务器 |
-| [CLI + 官方 Skill](https://publy.jrtx.site/start.html?lang=zh) | 约 10 分钟 | Node 22+ 与 pnpm（源码构建，暂无签名安装包） |
+| [Agent + 官方 Publy 技能](skills/README.zh-CN.md) | 一次配置 | Node 22+ 与 pnpm（源码构建，暂无签名安装包） |
 | [自托管服务器](https://publy.jrtx.site/start.html?lang=zh) | 约 20 分钟 | Linux、Node 22/24、一个公众号 |
 | [托管服务](https://publy.jrtx.site/hosted.html?lang=zh) | — | 验证邮箱，并连接具备草稿接口权限的公众号 |
 

@@ -8,7 +8,7 @@
 
 CLI、默认主题、Obsidian 和自托管按现行许可证保持免费。公开托管购买已开放（Personal ¥29/月，不自动续费）；不销售无限量套餐。
 
-开发版插件已将渲染资源嵌入 `main.js`。离线三文件安装仍在测试；真实干净笔记库的安装与更新验收尚未完成（[#12](https://github.com/turlamai/publy/issues/12)、[#15](https://github.com/turlamai/publy/issues/15)）。
+可以在 [Obsidian 社区插件](https://community.obsidian.md/plugins/publy)里安装或更新 Publy。[独立桌面应用](https://github.com/turlamai/publy/issues/118)处于候选包验收阶段，暂未提供公开安装包。
 
 ## 第一次使用：不用懂服务器
 
@@ -30,7 +30,7 @@ CLI、默认主题、Obsidian 和自托管按现行许可证保持免费。公�
 
 ## 使用任意 Markdown 编辑器或 Agent
 
-Obsidian 是唯一推荐编辑器与插件体验；CLI 与官方 Skill 独立接收 Markdown 文件，不依赖编辑器。本地检查与预览不联网、不创建草稿。支持源文件相对图片路径与 Obsidian 嵌入，不迁移笔记库。CLI 当前仍为开发者源码构建，普通用户一键安装包尚未验收。
+可以在 Obsidian 笔记库内使用插件，也可以[安装官方 Publy 技能](../skills/README.zh-CN.md)，让 Agent 处理任意编辑器保存的 Markdown 文件。本地检查与预览不联网、不创建草稿。支持源文件相对图片路径与 Obsidian 嵌入，不迁移笔记库。CLI 当前仍为开发者源码构建，普通用户一键安装包尚未验收。
 
 ### 本次操作选择
 

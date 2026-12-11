@@ -6,7 +6,7 @@ Editor-independent Markdown-to-WeChat draft publishing: local rendering and pref
 
 **English** · [中文](README.zh-CN.md)
 
-- **Focus your writing in Obsidian.** The plugin is the recommended interface; an agent or the CLI can use the same source file directly. `publy check a.md` reports missing images before any draft is sent. The current CLI remains a developer source build.
+- **Publish from your agent.** Give it a Markdown file, review the layout, then ask it to send the draft to a named WeChat Official Account. Use the [official Publy skill](skills/README.md) with the source-build CLI.
 - **The Obsidian plugin renders and delivers the current note to WeChat drafts in place**: in-app article preview, image-post card deck preview, rich-text copy, publish progress — no browser needed.
 - **Image posts as a first-class citizen.** `publy card post.md` renders themed 3:4 card PNGs deterministically — pixel-perfect Chinese text, seconds per deck, no AI image generation.
 - **Use themes without registry packages.** Built-in themes work offline; the development CLI can also pack, add, preview, update and remove content-only article theme bundles. HTTPS downloads require a user-supplied SHA-256. Obsidian can select validated local bundles; signed theme downloads and an installation catalogue are not available; see the [user guide](docs/USER-GUIDE.md#use-a-standalone-article-theme-cli-development-build).
@@ -28,7 +28,7 @@ CLI, default themes, Obsidian and self-hosting remain free under their existing 
 | --- | --- | --- |
 | [Browser workbench](https://publy-api.jrtx.site/workbench/) | Right away | A browser and Markdown. No account for formatting and copy. |
 | [Obsidian plugin](https://publy.jrtx.site/start.html) | ~5 min | Obsidian desktop 1.7.2+; a server only for draft delivery |
-| [CLI + official skill](https://publy.jrtx.site/start.html) | ~10 min | Node 22+ and pnpm (source build; no signed installer yet) |
+| [Agent with the official Publy skill](skills/README.md) | Setup once | Node 22+ and pnpm (source build; no signed installer yet) |
 | [Self-host the server](https://publy.jrtx.site/start.html) | ~20 min | Linux, Node 22/24, a WeChat Official Account |
 | [Hosted service](https://publy.jrtx.site/hosted.html) | — | Verify your email and connect an Official Account with draft API access |
 
