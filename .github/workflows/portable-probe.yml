@@ -1,4 +1,4 @@
-# Build and test unsigned archives. Publication and production signing are separate.
+# Build and test archives; production publication is a separate action.
 name: Portable CLI probe
 on:
   push:
@@ -70,6 +70,17 @@ jobs:
           $zip = Join-Path $artifacts "publy-cli-$env:RUNNER_OS-$env:RUNNER_ARCH.zip"
           node scripts/build-portable-probe.mjs --runtime $runtime --runtime-license $license --pnpm-entry $pnpmEntry --out $staged --layout archive
           if ($LASTEXITCODE -ne 0) { throw "Packaging failed" }
+          $launcherPath = Join-Path $staged "publy.exe"
+          $publisher = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=Publy" -KeyAlgorithm RSA -KeyLength 3072 -HashAlgorithm SHA256 -KeyExportPolicy NonExportable -CertStoreLocation Cert:\CurrentUser\My
+          try {
+            Set-AuthenticodeSignature -LiteralPath $launcherPath -Certificate $publisher -HashAlgorithm SHA256 | Out-Null
+            $signature = Get-AuthenticodeSignature -LiteralPath $launcherPath
+            if ($signature.SignerCertificate.Thumbprint -ne $publisher.Thumbprint -or $signature.Status -notin @("Valid", "NotTrusted", "UnknownError")) {
+              throw "Expected a Publy self-signed Authenticode signature, got $($signature.Status)"
+            }
+          } finally {
+            Remove-Item -LiteralPath ("Cert:\CurrentUser\My\" + $publisher.Thumbprint) -DeleteKey
+          }
           New-Item -ItemType Directory -Path $artifacts | Out-Null
           tar.exe -a -cf $zip -C $staged .
           if ($LASTEXITCODE -ne 0) { throw "ZIP creation failed" }
@@ -118,9 +129,34 @@ jobs:
             $env:PATH = $oldPath; $env:USERPROFILE = $oldProfile; $env:APPDATA = $oldAppData; $env:LOCALAPPDATA = $oldLocal
             $env:PUBLY_CONFIG = $oldConfig; $env:PUBLY_THEME_DIR = $oldThemes; $env:TEMP = $oldTemp; $env:TMP = $oldTmp
           }
+      - name: Record archive checksum
+        run: >
+          node -e 'const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto");
+          const dir=path.join(process.env.RUNNER_TEMP,"publy-artifact");
+          const name=fs.readdirSync(dir)[0];
+          fs.writeFileSync(path.join(dir,"SHA256SUMS.txt"),crypto.createHash("sha256").update(fs.readFileSync(path.join(dir,name))).digest("hex")+"  "+name+"\n");'
       - uses: actions/upload-artifact@v4
         with:
-          name: publy-cli-unsigned-${{ matrix.os }}
+          name: publy-cli-candidate-${{ matrix.os }}
           path: ${{ runner.temp }}/publy-artifact/*
           if-no-files-found: error
           retention-days: 7
+
+  attest-candidates:
+    if: github.repository == 'turlamai/publy' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: portable-probe
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: publy-cli-candidate-*
+          path: candidates
+      - uses: actions/attest@v4
+        with:
+          subject-path: |
+            candidates/*/*.zip
+            candidates/*/*.tar.gz

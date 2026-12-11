@@ -100,6 +100,6 @@ if (process.platform === "win32") {
   fs.writeFileSync(path.join(output, "publy"), '#!/bin/sh\nset -eu\nHERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\nexec "$HERE/runtime/node" "$HERE/app/dist/index.js" "$@"\n', { mode: 0o755 });
 }
 const hash = crypto.createHash("sha256").update(fs.readFileSync(runtime)).digest("hex");
-const manifest = { status: archiveLayout ? "unsigned-candidate" : "development-only", node: info, runtimeSha256: hash };
+const manifest = { status: archiveLayout ? "candidate" : "development-only", node: info, runtimeSha256: hash };
 fs.writeFileSync(path.join(output, archiveLayout ? "PACKAGE.json" : "PROBE.json"), JSON.stringify(manifest, null, 2) + "\n");
-console.log(archiveLayout ? "Staged unsigned archive contents:" : "Built development-only probe:", output);
+console.log(archiveLayout ? "Staged archive contents:" : "Built development-only probe:", output);
