@@ -1,5 +1,4 @@
-// Plugin settings UI. Local-only settings never need a server; the hosted
-// subscription is not sold, so no purchase action is offered here.
+// Plugin settings for local formatting and optional draft delivery.
 import { App, Setting, PluginSettingTab, Notice, requestUrl } from "obsidian";
 import type PublyPlugin from "./main.js";
 import { t, setLanguage } from "./i18n.js";
@@ -41,14 +40,19 @@ export class PublySettingTab extends PluginSettingTab {
     // setup guide — the first thing a new user sees
     const intro = containerEl.createEl("div");
     intro.classList.add("publy-settings-intro");
-    intro.createEl("div").setText(t("intro"));
+    intro.createEl("div").setText(t("introFree"));
+    intro.createEl("div").setText(t("introHosted"));
+    intro.createEl("div").setText(t("introSelfHosted"));
     const links = intro.createEl("div");
     const mkLink = (text: string, url: string) => {
       const a = links.createEl("a");
       a.textContent = text;
       a.href = url;
       a.target = "_blank";
+      a.rel = "noopener noreferrer";
     };
+    mkLink(t("hostedLink"), "https://publy.jrtx.site/hosted.html");
+    mkLink(t("selfHostedLink"), t("selfHostedUrl"));
     mkLink(t("guideLink"), "https://publy.jrtx.site/wechat.html");
     links.classList.add("publy-settings-intro-links");
 

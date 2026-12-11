@@ -255,7 +255,10 @@
   line-height: 1.9;
 }
 .publy-settings-intro-links {
-  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 8px;
 }
 
 /* Settings tab: connection check result line. */

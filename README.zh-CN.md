@@ -9,13 +9,13 @@
 - **专注 Obsidian 写作。** 插件是推荐入口，也可由 Agent 或命令行直接使用原始文件。用 `publy check a.md` 检查图片与封面，再决定是否预览和投递草稿。当前 CLI 仍是开发者源码构建版本。
 - **图片消息是一等公民。** `publy card post.md` 确定性渲染主题化 3:4 卡片——像素级正确的汉字，秒级出图，不靠 AI 生图。
 - **无需 npm 主题发布。** 内置主题可离线使用；CLI 开发版支持创建、添加、预览、更新和删除纯内容文章主题包，HTTPS 下载必须提供 SHA-256。Obsidian 可选择通过校验的本地主题；目前没有签名主题下载或安装目录，详见[使用指南](docs/USER-GUIDE.zh-CN.md#使用独立文章主题cli-开发版)。
-- **开源核心，不做锁定。** CLI 与自托管 server 开源（AGPL-3.0），与云服务同一协议。未来托管服务的价值是：IP 白名单稳定出口、AppSecret 托管、token 生命周期、定时、多账号。
+- **开源核心，不做锁定。** CLI 与自托管 server 开源（AGPL-3.0），与云服务同一协议。可选的官方托管提供稳定出口 IP，并把文章投递到你的公众号草稿箱。
 
 合规：只走微信公众号官方 API，不做账号模拟，不做浏览器自动化。
 
-状态：网页排版台和托管购买已开放。**Obsidian 社区目录上架尚未验证**：0.8.7 GitHub Release 已发布，但目录上架与目录安装验收尚未完成。
+Publy 已收录在 [Obsidian 社区插件](https://community.obsidian.md/plugins/publy)。本地预览和复制富文本免费，无需账号或联网。直接投递草稿需要联网并连接微信公众号。你可以免费自部署开源服务，或验证邮箱后开通 ¥29／自然月的官方托管。
 
-**使用任意 Markdown 文件：** [跨编辑器使用与商业级验收](docs/editor-workflows.zh-CN.md) · [English](docs/editor-workflows.md)。Obsidian 是可选入口，Publy 不依赖特定编辑器；还需真实干净电脑验收。
+**使用任意 Markdown 文件：** [跨编辑器使用与商业级验收](docs/editor-workflows.zh-CN.md) · [English](docs/editor-workflows.md)。Obsidian 是可选入口，Publy 不依赖特定编辑器。
 
 [公众号连接与 IP 白名单手把手教程](docs/wechat-setup.zh-CN.md)
 
@@ -26,7 +26,7 @@ CLI、默认主题、Obsidian 和自托管按现行许可证保持免费。Perso
 | 路径 | 时间 | 需要准备 |
 | --- | --- | --- |
 | [网页免费排版台](https://publy-api.jrtx.site/workbench/) | 即开即用 | 浏览器和 Markdown。排版和复制无需登录。 |
-| [Obsidian 插件](https://publy.jrtx.site/start.html?lang=zh) | 约 5 分钟 | Obsidian 桌面版 1.5+；仅草稿投递时需要服务器 |
+| [Obsidian 插件](https://publy.jrtx.site/start.html?lang=zh) | 约 5 分钟 | Obsidian 桌面版 1.7.2+；仅草稿投递时需要服务器 |
 | [CLI + 官方 Skill](https://publy.jrtx.site/start.html?lang=zh) | 约 10 分钟 | Node 22+ 与 pnpm（源码构建，暂无签名安装包） |
 | [自托管服务器](https://publy.jrtx.site/start.html?lang=zh) | 约 20 分钟 | Linux、Node 22/24、一个公众号 |
 | [托管服务](https://publy.jrtx.site/hosted.html?lang=zh) | — | 验证邮箱，并连接具备草稿接口权限的公众号 |

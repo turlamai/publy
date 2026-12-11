@@ -34,13 +34,30 @@ const STRINGS: Record<string, { zh: string; en: string }> = {
   setLangDesc: { zh: "自动跟随 Obsidian 界面语言；命令名需重载插件后更新", en: "Auto follows the Obsidian UI language; command names update after reload" },
   langAuto: { zh: "自动", en: "Auto" },
   langReload: { zh: "Publy: 界面语言已保存——命令名等将在重载插件后完全生效", en: "Publy: language saved — command names update fully after reload" },
-  intro: {
-    zh: "本地预览和复制富文本无需服务或账号。若要保存到公众号草稿箱，请先配置自己的 Publy 服务端、API key 和公众号账号，再测试连接；当前不提供可购买的托管服务。",
-    en: "Local preview and rich-text copy need no server or account. To save to WeChat drafts, configure your own Publy server, API key and WeChat account, then test the connection. Paid hosting is not currently available.",
+  introFree: {
+    zh: "免费排版。在 Obsidian 本地预览和复制富文本，无需账号或服务器。排好后可以自己粘贴到公众号编辑器。",
+    en: "Free formatting. Preview and copy rich text locally in Obsidian, with no account or server. Paste the result into the WeChat editor.",
   },
-  guideLink: { zh: "使用手册", en: "Guide" },
+  introHosted: {
+    zh: "托管投递 · ¥29／自然月。连接公众号后，由 Publy 把文章直接送进草稿箱。开通后在下方填写官方服务地址和领取的 Key。",
+    en: "Hosted delivery · ¥29 per calendar month. Connect an Official Account and let Publy send your articles to its drafts. After subscribing, enter the hosted server URL and your Key below.",
+  },
+  introSelfHosted: {
+    zh: "免费自部署。Publy 服务端开源。用自己的服务器投递，只需填写自己的服务地址和 Key，服务器和运维由你负责。",
+    en: "Free self-hosting. Run the open-source Publy server yourself and enter its URL and your Key. You provide and maintain the server.",
+  },
+  hostedLink: { zh: "查看托管方案", en: "View hosted delivery" },
+  selfHostedLink: { zh: "查看自部署指南", en: "View self-hosting guide" },
+  selfHostedUrl: {
+    zh: "https://github.com/turlamai/publy/blob/main/docs/guide.zh-CN.md#自托管服务器",
+    en: "https://github.com/turlamai/publy/blob/main/docs/guide.md#configure-your-server",
+  },
+  guideLink: { zh: "公众号连接指南", en: "Connect a WeChat Official Account" },
   setServer: { zh: "Server 地址", en: "Server URL" },
-  setServerDesc: { zh: "Publy 服务地址，带协议，例如 https://publy-api.example.com", en: "Publy server URL incl. protocol, e.g. https://publy-api.example.com" },
+  setServerDesc: {
+    zh: "官方托管填 https://publy-api.jrtx.site，自部署填你自己的服务地址。",
+    en: "For Publy hosting, use https://publy-api.jrtx.site. For self-hosting, enter your own server URL.",
+  },
   setKey: { zh: "API key", en: "API key" },
   setKeyDesc: { zh: "只保存在本机 vault 配置里", en: "Stored only in this vault's plugin data" },
   setAccount: { zh: "公众号账号名", en: "WeChat account" },
