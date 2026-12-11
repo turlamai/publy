@@ -64,7 +64,8 @@ const server = http.createServer(async (request, response) => {
 });
 try {
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
-  assert.ok(fs.readFileSync(path.join(directory, "skills/publy-publish/SKILL.md"), "utf8").startsWith("---\nname: publy-publish\n"));
+  const skill = fs.readFileSync(path.join(directory, "skills/publy-publish/SKILL.md"), "utf8");
+  assert.match(skill, /^---\r?\nname: publy-publish\r?\n/);
   const source = "# 首篇测试\n\n公式 $x^2$。\n";
   fs.writeFileSync(path.join(temp, "测试 & 草稿.md"), source);
   fs.writeFileSync(path.join(temp, "封面 图.png"), Buffer.from(

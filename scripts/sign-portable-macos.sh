@@ -20,8 +20,10 @@ if [[ -e "$destination" || -L "$destination" || ! -f "$source_dir/PACKAGE.json" 
   exit 2
 fi
 notary_args=(--keychain-profile "$notary_profile")
+sign_args=(--sign "$identity")
 if [[ -n "${PUBLY_MAC_NOTARY_KEYCHAIN:-}" ]]; then
   notary_args+=(--keychain "$PUBLY_MAC_NOTARY_KEYCHAIN")
+  sign_args+=(--keychain "$PUBLY_MAC_NOTARY_KEYCHAIN")
 fi
 # Check the credentials before any signing or Apple upload.
 xcrun notarytool history "${notary_args[@]}" --output-format json >/dev/null
@@ -33,7 +35,7 @@ ditto "$source_dir" "$work/image/Publy CLI"
 package="$work/image/Publy CLI"
 
 while IFS= read -r -d '' file; do
-  codesign --force --sign "$identity" --timestamp --options runtime "$file"
+  codesign --force "${sign_args[@]}" --timestamp --options runtime "$file"
   codesign --verify --strict "$file"
 done < <(find "$package/app" -type f \( -name '*.node' -o -name '*.dylib' \) -print0)
 
@@ -49,13 +51,13 @@ cat > "$work/node-entitlements.plist" <<'PLIST'
 </dict>
 </plist>
 PLIST
-codesign --force --sign "$identity" --timestamp --options runtime --entitlements "$work/node-entitlements.plist" "$package/runtime/node"
+codesign --force "${sign_args[@]}" --timestamp --options runtime --entitlements "$work/node-entitlements.plist" "$package/runtime/node"
 codesign --verify --strict "$package/runtime/node"
 "$package/runtime/node" "$(dirname -- "$0")/verify-portable-first-run.mjs" "$package"
 
 image="$work/Publy-CLI.dmg"
 hdiutil create -quiet -format UDZO -volname "Publy CLI" -srcfolder "$work/image" "$image"
-codesign --sign "$identity" --timestamp "$image"
+codesign "${sign_args[@]}" --timestamp "$image"
 if ! xcrun notarytool submit "$image" "${notary_args[@]}" --wait --output-format json > "$work/notary-result.json" ||
    [[ "$(plutil -extract status raw -o - "$work/notary-result.json")" != Accepted ]]; then
   cat "$work/notary-result.json" >&2
