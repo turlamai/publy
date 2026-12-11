@@ -10,13 +10,13 @@ Editor-independent Markdown-to-WeChat draft publishing: local rendering and pref
 - **The Obsidian plugin renders and delivers the current note to WeChat drafts in place**: in-app article preview, image-post card deck preview, rich-text copy, publish progress — no browser needed.
 - **Image posts as a first-class citizen.** `publy card post.md` renders themed 3:4 card PNGs deterministically — pixel-perfect Chinese text, seconds per deck, no AI image generation.
 - **Use themes without registry packages.** Built-in themes work offline; the development CLI can also pack, add, preview, update and remove content-only article theme bundles. HTTPS downloads require a user-supplied SHA-256. Obsidian can select validated local bundles; signed theme downloads and an installation catalogue are not available; see the [user guide](docs/USER-GUIDE.md#use-a-standalone-article-theme-cli-development-build).
-- **Open core, no lock-in.** The CLI and a self-hostable server are open source (AGPL-3.0) and speak the same protocol as the hosted cloud. The future hosted service would provide: stable egress IP for the WeChat API whitelist, AppSecret custody, token lifecycle, scheduling, multi-account.
+- **Open core, no lock-in.** The CLI and a self-hostable server are open source (AGPL-3.0) and speak the same protocol as the hosted cloud. The optional managed service provides a stable egress IP and handles delivery to your WeChat Official Account.
 
 Compliance: Publy only uses official WeChat MP APIs. No account simulation, no browser automation.
 
-Status: the free browser workbench and hosted checkout are available. **Obsidian community-directory publication has not been verified**; the 0.8.7 GitHub Release is published, but a Community Directory listing and the directory-install acceptance do not exist yet. See [directory release readiness](docs/obsidian-submission.md) and [official-install blocker](https://github.com/turlamai/publy/issues/12).
+Publy is listed in [Obsidian Community Plugins](https://community.obsidian.md/plugins/publy). Local preview and rich-text copy are free without an account or network access. Direct draft delivery needs network access and a connected WeChat Official Account. Use your own open-source Publy server for free, or verify your email to purchase optional Publy hosting for ¥29 per calendar month.
 
-**Use any Markdown file:** [English workflow and acceptance criteria](docs/editor-workflows.md) · [中文](docs/editor-workflows.zh-CN.md). Obsidian is optional; Publy does not require a particular editor. Obsidian still requires real clean-machine acceptance.
+**Use any Markdown file:** [English workflow and acceptance criteria](docs/editor-workflows.md) · [中文](docs/editor-workflows.zh-CN.md). Obsidian is optional; Publy does not require a particular editor.
 
 [Step-by-step WeChat connection and IP whitelist](docs/wechat-setup.md)
 
@@ -27,7 +27,7 @@ CLI, default themes, Obsidian and self-hosting remain free under their existing 
 | Path | Time | You need |
 | --- | --- | --- |
 | [Browser workbench](https://publy-api.jrtx.site/workbench/) | Right away | A browser and Markdown. No account for formatting and copy. |
-| [Obsidian plugin](https://publy.jrtx.site/start.html) | ~5 min | Obsidian desktop 1.5+; a server only for draft delivery |
+| [Obsidian plugin](https://publy.jrtx.site/start.html) | ~5 min | Obsidian desktop 1.7.2+; a server only for draft delivery |
 | [CLI + official skill](https://publy.jrtx.site/start.html) | ~10 min | Node 22+ and pnpm (source build; no signed installer yet) |
 | [Self-host the server](https://publy.jrtx.site/start.html) | ~20 min | Linux, Node 22/24, a WeChat Official Account |
 | [Hosted service](https://publy.jrtx.site/hosted.html) | — | Verify your email and connect an Official Account with draft API access |
