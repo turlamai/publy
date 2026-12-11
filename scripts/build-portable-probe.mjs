@@ -87,6 +87,7 @@ fs.copyFileSync(license, path.join(output, "runtime", "LICENSE"));
 fs.copyFileSync(path.join(root, "LICENSE"), path.join(output, "LICENSE"));
 if (archiveLayout) {
   fs.copyFileSync(path.join(root, "THIRD_PARTY_NOTICES.md"), path.join(output, "THIRD_PARTY_NOTICES.md"));
+  fs.copyFileSync(path.join(root, "skills", "CLI-ARCHIVE.md"), path.join(output, "README.md"));
   fs.cpSync(path.join(root, "skills", "publy-publish"), path.join(output, "skills", "publy-publish"), { recursive: true });
 }
 if (process.platform === "win32") {
