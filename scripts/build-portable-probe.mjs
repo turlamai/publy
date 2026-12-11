@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Internal portability probe, not an installer or release pipeline.
+// Build staged CLI files. Platform signing and publishing happen separately.
 // Accept an operator-supplied Node runtime; this script does not authenticate it.
 import { spawnSync } from "node:child_process";
 import crypto from "node:crypto";
@@ -11,11 +11,13 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const options = {};
 for (let i = 0; i < args.length; i += 2) {
-  if (!["--runtime", "--runtime-license", "--out", "--pnpm-entry"].includes(args[i]) || !args[i + 1] || options[args[i]]) {
-    throw new Error("Usage: node scripts/build-portable-probe.mjs --runtime <node> --runtime-license <file> --out <new-directory> [--pnpm-entry <pnpm.cjs>]");
+  if (!["--runtime", "--runtime-license", "--out", "--pnpm-entry", "--layout"].includes(args[i]) || !args[i + 1] || options[args[i]]) {
+    throw new Error("Usage: node scripts/build-portable-probe.mjs --runtime <node> --runtime-license <file> --out <new-directory> [--pnpm-entry <pnpm.cjs>] [--layout probe|archive]");
   }
-  options[args[i]] = path.resolve(args[i + 1]);
+  options[args[i]] = args[i] === "--layout" ? args[i + 1] : path.resolve(args[i + 1]);
 }
+const layout = options["--layout"] ?? "probe";
+if (!["probe", "archive"].includes(layout)) throw new Error("Layout must be probe or archive");
 if (!options["--runtime"] || !options["--runtime-license"] || !options["--out"]) throw new Error("All three arguments are required");
 if (process.platform === "win32" && !options["--pnpm-entry"]) throw new Error("Windows requires --pnpm-entry pointing to pnpm.cjs");
 const runtime = fs.realpathSync(options["--runtime"]), license = fs.realpathSync(options["--runtime-license"]);
@@ -32,12 +34,21 @@ fs.mkdirSync(output, { recursive: false, mode: 0o755 });
 // pnpm computes relative links during deploy; provide a canonical path so
 // symlinked ancestors such as /var -> /private/var cannot corrupt them.
 const app = path.join(fs.realpathSync(output), "app");
-const deployArgs = ["--filter", "@publy/cli", "--prod", "deploy", "--legacy", app];
+const archiveLayout = layout === "archive";
+const deployArgs = ["--filter", "@publy/cli", "--prod", "deploy", ...(archiveLayout ? [] : ["--legacy"]), app];
+// The lock-derived hoisted layout avoids symlinks that ZIP extraction on
+// Windows cannot reliably recreate for an unprivileged customer.
+const deployEnv = archiveLayout ? { ...process.env, pnpm_config_node_linker: "hoisted" } : process.env;
+const deployOptions = { cwd: root, stdio: "inherit", env: deployEnv };
 // Invoking pnpm's JavaScript entry avoids shell interpretation of output paths.
 const result = options["--pnpm-entry"]
-  ? spawnSync(process.execPath, [fs.realpathSync(options["--pnpm-entry"]), ...deployArgs], { cwd: root, stdio: "inherit" })
-  : spawnSync("pnpm", deployArgs, { cwd: root, stdio: "inherit" });
+  ? spawnSync(process.execPath, [fs.realpathSync(options["--pnpm-entry"]), ...deployArgs], deployOptions)
+  : spawnSync("pnpm", deployArgs, deployOptions);
 if (result.status !== 0) throw new Error("Dependency deployment failed; inspect the new output directory before removing it");
+if (archiveLayout) {
+  if (!fs.existsSync(path.join(app, "pnpm-lock.yaml"))) throw new Error("Archive dependencies must use the derived lockfile");
+  fs.rmSync(path.join(app, "node_modules", ".bin"), { recursive: true, force: true });
+}
 // pnpm may place workspace-index links in its shared virtual-store hub.
 // Remove only hub links that resolve exactly to one of this repo's packages;
 // reject every other link escaping the portable package.
@@ -49,6 +60,7 @@ function checkLinks(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const name = path.join(dir, entry.name);
     if (entry.isSymbolicLink()) {
+      if (archiveLayout) throw new Error("Archive layout contains a symbolic link: " + path.relative(app, name));
       const resolved = fs.realpathSync(name);
       const relative = path.relative(realApp, resolved);
       if (relative === ".." || relative.startsWith(".." + path.sep) || path.isAbsolute(relative)) {
@@ -73,6 +85,10 @@ if (copiedRuntimeCheck.status !== 0 || copiedRuntimeCheck.stdout.trim() !== info
 }
 fs.copyFileSync(license, path.join(output, "runtime", "LICENSE"));
 fs.copyFileSync(path.join(root, "LICENSE"), path.join(output, "LICENSE"));
+if (archiveLayout) {
+  fs.copyFileSync(path.join(root, "THIRD_PARTY_NOTICES.md"), path.join(output, "THIRD_PARTY_NOTICES.md"));
+  fs.cpSync(path.join(root, "skills", "publy-publish"), path.join(output, "skills", "publy-publish"), { recursive: true });
+}
 if (process.platform === "win32") {
   // Build a native console launcher; forwarding through cmd.exe can interpret
   // metacharacters, while a .ps1 is blocked by the default execution policy.
@@ -84,5 +100,6 @@ if (process.platform === "win32") {
   fs.writeFileSync(path.join(output, "publy"), '#!/bin/sh\nset -eu\nHERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\nexec "$HERE/runtime/node" "$HERE/app/dist/index.js" "$@"\n', { mode: 0o755 });
 }
 const hash = crypto.createHash("sha256").update(fs.readFileSync(runtime)).digest("hex");
-fs.writeFileSync(path.join(output, "PROBE.json"), JSON.stringify({ status: "development-only", node: info, runtimeSha256: hash }, null, 2) + "\n");
-console.log("Built development-only probe:", output);
+const manifest = { status: archiveLayout ? "unsigned-candidate" : "development-only", node: info, runtimeSha256: hash };
+fs.writeFileSync(path.join(output, archiveLayout ? "PACKAGE.json" : "PROBE.json"), JSON.stringify(manifest, null, 2) + "\n");
+console.log(archiveLayout ? "Staged unsigned archive contents:" : "Built development-only probe:", output);

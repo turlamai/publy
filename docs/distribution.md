@@ -1,6 +1,6 @@
 # Publy distribution without npm Registry
 
-**Status: prototype only.** Public hosted checkout and community directory installation are not qualified; no new npm Registry publication is planned.
+**CLI distribution status:** downloadable CI candidates are for verification. The official portable CLI download requires platform signatures and clean-environment acceptance. Publy does not publish new CLI packages to the npm Registry.
 
 ## Policy
 
@@ -65,6 +65,14 @@ include all required licences, test article/media/math/cards and failure
 paths without source/developer dependencies, and be verified on clean target
 machines including install, update, rollback and uninstall. Clean-machine
 Windows/Linux and x64 acceptance, executable signing and notarization remain untested.
+
+## Portable CLI archive candidate
+
+The [portable CLI workflow](../.github/workflows/portable-probe.yml) builds unsigned archives and tests the extracted files. It uses a supplied platform-matched Node runtime and its license. Archive layout uses the repository's lockfile to deploy production dependencies into a hoisted tree and rejects symlinks in the packaged app. The workflow uploads a ZIP for Windows and a compressed tar archive for macOS and Linux.
+
+The archive includes the launcher, bundled Node runtime, built-in rendering assets, licenses and the `skills/publy-publish` directory. Keep the extracted tree together. In the intended customer flow, the agent uses the launcher by absolute path or finds it on PATH, and loads the included skill through its normal local skill mechanism. The first-run check recreates that package layout without Node on PATH, previews a Chinese Markdown article with a formula and local cover, saves a synthetic key, and queries a simulated draft whose delivery response was lost. The workflow checks cards and images separately. No live WeChat service is used.
+
+Before publication, record the runtime origin, source commit and hashes of the final archives. Verify Developer ID and Apple notarization on the macOS deliverable, trusted timestamped Authenticode on the Windows launcher and a verifiable publisher signature or release provenance for Linux. Re-run the first-use test with those exact bytes on clean target environments and compare the files served by the release with the accepted digests before adding the download to the website.
 
 ## Gate before a full Racket migration
 

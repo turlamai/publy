@@ -1,4 +1,4 @@
-# Developer-only packaging experiment; no published or signed release assets.
+# Build and test unsigned archives. Publication and production signing are separate.
 name: Portable CLI probe
 on:
   push:
@@ -32,7 +32,12 @@ jobs:
           license="$(node -p 'require("node:path").join(require("node:path").dirname(require("node:path").dirname(process.execPath)), "LICENSE")')"
           test -f "$license"
           ln -s "$RUNNER_TEMP" "$RUNNER_TEMP/publy-parent-alias"
-          node scripts/build-portable-probe.mjs --runtime "$runtime" --runtime-license "$license" --out "$RUNNER_TEMP/publy-parent-alias/publy-probe"
+          node scripts/build-portable-probe.mjs --runtime "$runtime" --runtime-license "$license" --out "$RUNNER_TEMP/publy-parent-alias/publy-staged" --layout archive
+          mkdir "$RUNNER_TEMP/publy-artifact"
+          tar -czf "$RUNNER_TEMP/publy-artifact/publy-cli-$RUNNER_OS-$RUNNER_ARCH.tar.gz" -C "$RUNNER_TEMP/publy-staged" .
+          mkdir "$RUNNER_TEMP/publy-probe"
+          tar -xzf "$RUNNER_TEMP/publy-artifact/publy-cli-$RUNNER_OS-$RUNNER_ARCH.tar.gz" -C "$RUNNER_TEMP/publy-probe"
+          node scripts/verify-portable-first-run.mjs "$RUNNER_TEMP/publy-probe"
           mkdir -p "$RUNNER_TEMP/publy-clean-home"
           env -i PATH=/usr/bin:/bin HOME="$RUNNER_TEMP/publy-clean-home" "$RUNNER_TEMP/publy-probe/publy" capabilities --json > "$RUNNER_TEMP/capabilities.json"
           env -i PATH=/usr/bin:/bin HOME="$RUNNER_TEMP/publy-clean-home" "$RUNNER_TEMP/publy-probe/publy" preview "$RUNNER_TEMP/publy-probe/app/samples/card-sample.md" --format cards --json --out "$RUNNER_TEMP/card-preview.html" > "$RUNNER_TEMP/preview.json"
@@ -59,9 +64,18 @@ jobs:
           $license = Join-Path (Split-Path $runtime -Parent) "LICENSE"
           $pnpmEntry = Join-Path (Split-Path $env:PNPM_HOME -Parent) "pnpm\bin\pnpm.cjs"
           if (!(Test-Path $license) -or !(Test-Path $pnpmEntry)) { throw "Runtime license or pnpm entry missing" }
+          $staged = Join-Path $env:RUNNER_TEMP "Publy Staged"
           $probe = Join-Path $env:RUNNER_TEMP "Publy Probe"
-          node scripts/build-portable-probe.mjs --runtime $runtime --runtime-license $license --pnpm-entry $pnpmEntry --out $probe
+          $artifacts = Join-Path $env:RUNNER_TEMP "publy-artifact"
+          $zip = Join-Path $artifacts "publy-cli-$env:RUNNER_OS-$env:RUNNER_ARCH.zip"
+          node scripts/build-portable-probe.mjs --runtime $runtime --runtime-license $license --pnpm-entry $pnpmEntry --out $staged --layout archive
           if ($LASTEXITCODE -ne 0) { throw "Packaging failed" }
+          New-Item -ItemType Directory -Path $artifacts | Out-Null
+          tar.exe -a -cf $zip -C $staged .
+          if ($LASTEXITCODE -ne 0) { throw "ZIP creation failed" }
+          Expand-Archive -LiteralPath $zip -DestinationPath $probe
+          node scripts/verify-portable-first-run.mjs $probe
+          if ($LASTEXITCODE -ne 0) { throw "First use from an extracted package failed" }
           $cleanHome = Join-Path $env:RUNNER_TEMP "Publy Clean Home"
           New-Item -ItemType Directory -Force $cleanHome | Out-Null
           $inputDir = Join-Path $env:RUNNER_TEMP "Publy Input"
@@ -104,3 +118,9 @@ jobs:
             $env:PATH = $oldPath; $env:USERPROFILE = $oldProfile; $env:APPDATA = $oldAppData; $env:LOCALAPPDATA = $oldLocal
             $env:PUBLY_CONFIG = $oldConfig; $env:PUBLY_THEME_DIR = $oldThemes; $env:TEMP = $oldTemp; $env:TMP = $oldTmp
           }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: publy-cli-unsigned-${{ matrix.os }}
+          path: ${{ runner.temp }}/publy-artifact/*
+          if-no-files-found: error
+          retention-days: 7
