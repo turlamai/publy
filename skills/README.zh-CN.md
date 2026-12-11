@@ -32,7 +32,7 @@ publy account add "我的公众号"
 publy account list --json
 ```
 
-如果通过 `node` 调用 CLI，把上述命令开头的 `publy` 替换为 `node "完整路径/packages/cli/dist/index.js"`。请在你自己的终端配置 Publy Key，见[配置客户端](../docs/guide.zh-CN.md#3-配置客户端)。该版本从命令参数读取 Key 并写入本机配置，请保管配置文件，避免把真实 Key 留在命令历史或分享给 Agent。Agent 投递时使用已配置的 Key，微信 AppSecret 在公众号连接页处理。
+如果通过 `node` 调用 CLI，把上述命令开头的 `publy` 替换为 `node "完整路径/packages/cli/dist/index.js"`。请[在自己的终端保存 Publy Key](../docs/guide.zh-CN.md#在自己的终端保存-publy-key)，输入时终端会隐藏内容。Agent 投递时使用已配置的 Key，微信 AppSecret 在公众号连接页处理。
 
 确认预览后，给出明确的投递指令。
 

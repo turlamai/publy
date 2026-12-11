@@ -32,7 +32,7 @@ publy account add "My WeChat account"
 publy account list --json
 ```
 
-When using the built Node entrypoint, replace `publy` above with `node "/absolute/path/to/publy/packages/cli/dist/index.js"`. Set your Publy Key in your own terminal via [client configuration](../docs/guide.md#configure-the-client-and-deliver-one-draft). This CLI reads the key through a command argument and writes it to your local configuration. Keep that file private and keep your key out of shell history and agent chat. The agent uses the configured key. Enter your WeChat AppSecret on the account connection page.
+When using the built Node entrypoint, replace `publy` above with `node "/absolute/path/to/publy/packages/cli/dist/index.js"`. [Save the Publy Key in your own terminal](../docs/guide.md#save-the-publy-key-in-your-own-terminal) with masked input. The agent uses the configured key. Enter your WeChat AppSecret on the account connection page.
 
 After reviewing the preview, explicitly ask for delivery.
 

@@ -110,9 +110,10 @@ For a source build the server entry is `packages/server/dist/index.js`. Use a se
 
 ## Configure the client and deliver one draft
 
+Set the [Publy Key](#save-the-publy-key-in-your-own-terminal), then configure the account and deliver a draft.
+
 ```sh
 publy config set server https://your-server.example
-publy config set api_key <random-server-api-key>
 publy account add test --app-id wx... --theme claude
 publy account list
 publy publish article.md --format article --account test
@@ -139,6 +140,27 @@ still leave an **unknown** outcome; reconcile using the original key and
 inspect the official drafts before deciding whether to retry.
 
 Confirm the returned outcome in WeChat’s draft backend. On a network failure the outcome is unknown, not failed: query the original request identity with `publy publish-result <key>` (the failed command prints it), and inspect the WeChat draft box before deciding whether to submit again. The same key only deduplicates a recorded success; an unknown result can still mean a draft was created. Interrupted scheduled jobs do not auto-rerun; `publy jobs retry <id>` only reconciles an existing confirmation. The source has token caching, media deduplication, bounded duplicate handling and queued jobs, but their existence is not a qualified guarantee of exactly-once delivery or crash recovery. Scheduling via `--at` needs a running, recovered server and its actual timezone/queue semantics checked first.
+
+### Save the Publy Key in your own terminal
+
+Use the CLI's standard-input option so the key stays out of command arguments and shell history. In Bash or Zsh, run this block, paste the key when prompted, and press Enter.
+
+```bash
+printf 'Publy Key: '
+if IFS= read -rs publy_key; then
+  printf '\n'
+  printf '%s\n' "$publy_key" | publy config set api_key --stdin
+fi
+unset publy_key
+```
+
+In PowerShell 7.2 or later, run:
+
+```powershell
+(Read-Host 'Publy Key' -MaskInput) | publy config set api_key --stdin
+```
+
+The CLI stores the Key in its local configuration. Keep the file private.
 
 ## Obsidian
 

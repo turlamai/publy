@@ -40,16 +40,15 @@ The [Publy publishing skill](skills/publy-publish/SKILL.md) helps compatible age
 
 ## Quick start
 
+In your own terminal, [save your Publy Key](docs/guide.md#save-the-publy-key-in-your-own-terminal) before sending the first draft.
+
 ```bash
 publy config set server https://your-server.example
-publy config set api_key "$PUBLY_API_KEY"   # POSIX shell: set the environment variable first
 publy account add me --app-id wx... --theme claude
 publy check article.md
 publy preview article.md     # review locally; no draft is submitted
 publy publish article.md --format article --account me  # only after approval: create a WeChat draft, not a public post
 ```
-
-For PowerShell, replace `"$PUBLY_API_KEY"` with `"$env:PUBLY_API_KEY"`. The CLI receives the key as an argument, which may be visible to local process inspection; do not paste credentials into shared logs.
 
 For text cards, write `## cover` / `## point` / `## list` / `## ending` sections. Supply `--caption` or `--caption-file` (or place the caption before the first section). Use `--format cards` for check, preview and publish; specify `--account` and authorize draft creation. Note properties never select the format.
 

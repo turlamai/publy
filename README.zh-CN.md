@@ -39,16 +39,15 @@ CLI、默认主题、Obsidian 和自托管按现行许可证保持免费。Perso
 
 ## 三分钟上手
 
+首次投递前，先[在自己的终端保存 Publy Key](docs/guide.zh-CN.md#在自己的终端保存-publy-key)。
+
 ```bash
 publy config set server https://your-server.example
-publy config set api_key "$PUBLY_API_KEY"   # POSIX shell：先设置此环境变量
 publy account add me --app-id wx... --theme claude
 publy check article.md
 publy preview article.md     # 仅本地预览，不创建草稿
 publy publish article.md --format article --account me  # 明确授权后才执行：只创建公众号草稿，不群发
 ```
-
-PowerShell 请将 `"$PUBLY_API_KEY"` 换成 `"$env:PUBLY_API_KEY"`。CLI 会通过命令行参数接收密钥，可能被本机进程查看；不要把真实凭据粘贴到共享日志中。
 
 图片消息：可在本次操作中选择 `--format image`（图片与配文）或 `--format cards`（卡片），无需改原文；笔记属性不再控制投递，配文使用 `--caption` / `--caption-file` 或首个分节前的文字。卡片正文按 `## cover` / `## point` / `## list` / `## ending` 分节，`publy card post.md --preview` 出拼版预览，`publy publish post.md --format cards --account me` 投递到草稿箱（需先确认账号与授权）。
 
