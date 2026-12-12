@@ -1,0 +1,50 @@
+#lang racket/base
+(require rackunit db racket/string "config.rkt" "job-store.rkt"
+         "scheduler.rkt" "token-cache.rkt")
+(module+ test
+  (define conn (sqlite3-connect #:database 'memory #:mode 'create))
+  (define scheduler #f)
+  (define released (make-semaphore 0))
+  (dynamic-wind void
+    (lambda ()
+      (define cfg (validate-server-config
+        (hasheq 'apiKey "admin" 'secretKey (make-string 64 #\a)
+          'accounts (list (hasheq 'name "shared" 'appId "fixture" 'appSecret "secret"))) "server.json"))
+      (query-exec conn "CREATE TABLE users (id TEXT PRIMARY KEY,api_key TEXT,disabled_at INTEGER)")
+      (query-exec conn "CREATE TABLE accounts (name TEXT PRIMARY KEY,app_id TEXT,app_secret TEXT,owner_user_id TEXT)")
+      (query-exec conn "CREATE TABLE immediate_publish_claims (request_key TEXT PRIMARY KEY,owner TEXT NOT NULL,fingerprint TEXT NOT NULL,state TEXT NOT NULL,media_id TEXT,completed_at INTEGER,account TEXT,title TEXT,created_at INTEGER)")
+      (initialize-candidate-jobs! conn)
+      (define (request key)
+        (hasheq 'account "shared" 'type "article" 'title "fixture" 'html "<p>fixture</p>"
+                'cover "cover.png" 'images (list (hasheq 'name "cover.png" 'data "YQ=="))
+                'publishAt "2026-12-02T00:00:00Z" 'idempotencyKey key))
+      (enqueue-candidate-job! conn "old" "admin" (request "old") 10 0)
+      (claim-due-job! conn 10)
+      (enqueue-candidate-job! conn "new" "admin" (request "new") 20 10)
+      (enqueue-candidate-job! conn "later" "admin" (request "later") 1000 10)
+      (define entered (make-semaphore 0))
+      (define sends 0)
+      (define (transport method url body)
+        (cond [(string-contains? url "/token?") (hasheq 'access_token "fixture" 'expires_in 7200)]
+              [(string-contains? url "/material/add_material?") (hasheq 'media_id "cover" 'url "https://mmbiz.qpic.cn/cover")]
+              [(string-contains? url "/draft/add?")
+               (set! sends (add1 sends))
+               (semaphore-post entered)
+               (sync (semaphore-peek-evt released))
+               (hasheq 'media_id "draft")]
+              [else (error "unexpected call")]))
+      (set! scheduler (start-candidate-scheduler! conn cfg transport (make-token-cache transport)
+                        #:clock (lambda () 20) #:interval 0.01))
+      (check-not-false (sync/timeout 5 entered))
+      (check-false (stop-candidate-scheduler! scheduler #:timeout 0))
+      (semaphore-post released)
+      (check-true (stop-candidate-scheduler! scheduler #:timeout 5))
+      (check-true (stop-candidate-scheduler! scheduler #:timeout 0))
+      (check-equal? sends 1)
+      (check-equal? (hash-ref (get-candidate-job conn "old" "admin") 'status) "interrupted")
+      (check-equal? (hash-ref (get-candidate-job conn "new" "admin") 'status) "done")
+      (check-equal? (hash-ref (get-candidate-job conn "later" "admin") 'status) "pending"))
+    (lambda ()
+      (semaphore-post released)
+      (when scheduler (stop-candidate-scheduler! scheduler #:timeout 5))
+      (disconnect conn))))

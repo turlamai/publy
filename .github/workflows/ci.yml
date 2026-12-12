@@ -120,6 +120,16 @@ jobs:
       - name: Install websocket and Permit test dependencies
         run: |
           raco pkg install --auto --batch websocket
+          raco pkg install --auto --batch --name crypto-lib 'https://github.com/rmculpepper/crypto.git?path=crypto-lib#713eaaf45a5e6c55bd3e97a32b2a90f61ef13c4f'
           raco pkg install --auto --batch --no-docs --name permit .deps/permit
       - name: Run Racket tests
         run: raco test racket
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify Node and Racket credential interoperability
+        run: node scripts/verify-racket-credential-interop.mjs
+      - name: Verify Node and Racket draft identity interoperability
+        run: node --experimental-strip-types scripts/verify-racket-draft-identity.mjs
+      - name: Verify Node and Racket Commerce recovery signing
+        run: node --experimental-strip-types scripts/verify-racket-recovery-interop.mjs
