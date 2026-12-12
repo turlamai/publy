@@ -1,6 +1,6 @@
 # Publy distribution without npm Registry
 
-**CLI distribution status:** downloadable CI candidates are for verification. The official portable CLI download requires platform signatures and clean-environment acceptance. Publy does not publish new CLI packages to the npm Registry.
+**CLI distribution status:** [Publy CLI 1.1.0](https://publy.jrtx.site/start.html#agent-cli) is available for Apple silicon Macs, Windows x64 and Linux x64. CI artifacts are for testing. Publy does not publish new CLI packages to the npm Registry.
 
 ## Policy
 

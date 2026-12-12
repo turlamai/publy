@@ -24,13 +24,13 @@ When your server shows **Open account recovery** on its setup page, follow it to
 
 ## Platforms and installation
 
-Use the browser workbench, the developer CLI or the Obsidian plugin. Published release assets currently include the Obsidian plugin. A server needs stable outbound IP and the account’s actual official API permissions. The development server binds to loopback by default; use a protected HTTPS reverse proxy for remote access. If upgrading a direct network listener, adjust access or explicitly set `host`.
+Use the browser workbench, the portable CLI or the Obsidian plugin. Published release assets currently include the Obsidian plugin. A server needs stable outbound IP and the account’s actual official API permissions. The development server binds to loopback by default; use a protected HTTPS reverse proxy for remote access. If upgrading a direct network listener, adjust access or explicitly set `host`.
 
 Source builds require Node.js 22+, pnpm and Git; follow the [developer installation and setup](guide.md). Release assets do not constitute a deployed service.
 
 ## Obsidian or the official agent skill
 
-Use the Obsidian plugin inside your vault, or [set up the official Publy skill](../skills/README.md) to work with Markdown files from any editor. Use `check` and `preview` locally before confirming any draft delivery; neither submits a draft. Standard nested relative images and Obsidian embeds are supported. Original notes and their properties are preserved. The CLI is still a developer source build, not a qualified no-setup installer.
+Use the Obsidian plugin inside your vault, or [set up the official Publy skill](../skills/README.md) to work with Markdown files from any editor. Use `check` and `preview` locally before confirming any draft delivery; neither submits a draft. Standard nested relative images and Obsidian embeds are supported. Original notes and their properties are preserved. The [portable CLI](https://publy.jrtx.site/start.html#agent-cli) includes its own runtime and the official skill for macOS on Apple silicon, Windows x64 and Linux x64.
 
 ### Choose the operation
 

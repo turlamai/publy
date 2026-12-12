@@ -6,17 +6,9 @@
 
 ## 安装一次
 
-1. 安装 Node.js 22+、pnpm 11 和 Git，从[官方仓库](https://github.com/turlamai/publy)构建 Publy CLI。现阶段 CLI 从源码构建。
+1. 从[官网](https://publy.jrtx.site/start.html?lang=zh#agent-cli)下载对应平台的便携 CLI 并解压。使用包内的 `publy` 或 `publy.exe`，无需另外安装 Node.js。
 
-   ```sh
-   git clone https://github.com/turlamai/publy.git
-   cd publy
-   pnpm install --frozen-lockfile
-   pnpm -r build
-   node packages/cli/dist/index.js capabilities --json
-   ```
-
-2. 把仓库里的 `skills/publy-publish` 文件夹复制到 Agent 的技能目录。Codex 可放在个人技能目录 `~/.agents/skills/` 或当前项目的 `.agents/skills/`，Claude Code 可放在 `~/.claude/skills/` 或当前项目的 `.claude/skills/`。需要时重新启动会话。若 `publy` 命令尚未加入 PATH，把构建出的 `packages/cli/dist/index.js` 完整路径告诉 Agent，它可以通过 `node` 调用。
+2. 把解压包里的 `skills/publy-publish` 文件夹复制到 Agent 的技能目录。Codex 可放在个人技能目录 `~/.agents/skills/` 或当前项目的 `.agents/skills/`，Claude Code 可放在 `~/.claude/skills/` 或当前项目的 `.claude/skills/`。需要时重新启动会话。若 `publy` 命令尚未加入 PATH，把解压包中启动器的完整路径告诉 Agent。
 
 ## 第一次用
 
@@ -32,7 +24,7 @@ publy account add "我的公众号"
 publy account list --json
 ```
 
-如果通过 `node` 调用 CLI，把上述命令开头的 `publy` 替换为 `node "完整路径/packages/cli/dist/index.js"`。请[在自己的终端保存 Publy Key](../docs/guide.zh-CN.md#在自己的终端保存-publy-key)，输入时终端会隐藏内容。Agent 投递时使用已配置的 Key，微信 AppSecret 在公众号连接页处理。
+可把命令开头的 `publy` 换成启动器完整路径。请[在自己的终端保存 Publy Key](../docs/guide.zh-CN.md#在自己的终端保存-publy-key)，输入时终端会隐藏内容。Agent 投递时使用已配置的 Key，微信 AppSecret 在公众号连接页处理。
 
 确认预览后，给出明确的投递指令。
 

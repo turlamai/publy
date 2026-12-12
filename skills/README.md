@@ -6,17 +6,9 @@ Give your agent a Markdown file to check its attachments, preview the layout, an
 
 ## Install once
 
-1. Install Node.js 22+, pnpm 11, and Git. Build the CLI from the [official Publy repository](https://github.com/turlamai/publy). The CLI currently requires a source build.
+1. Download the [portable CLI](https://publy.jrtx.site/start.html#agent-cli) for your platform and extract it. Use the included `publy` or `publy.exe`; the package includes its runtime.
 
-   ```sh
-   git clone https://github.com/turlamai/publy.git
-   cd publy
-   pnpm install --frozen-lockfile
-   pnpm -r build
-   node packages/cli/dist/index.js capabilities --json
-   ```
-
-2. Copy the repository's `skills/publy-publish` directory into your agent's skill directory. For Codex, use `~/.agents/skills/` for your own skills or `.agents/skills/` in the current project. For Claude Code, use `~/.claude/skills/` or `.claude/skills/`, respectively. Start a new session if needed. If `publy` is not on PATH, give the agent the absolute path to the built `packages/cli/dist/index.js` so it can call the CLI with `node`.
+2. Copy the extracted `skills/publy-publish` directory into your agent's skill directory. For Codex, use `~/.agents/skills/` for your own skills or `.agents/skills/` in the current project. For Claude Code, use `~/.claude/skills/` or `.claude/skills/`, respectively. Start a new session if needed. If `publy` is not on PATH, give the agent the absolute path to the extracted launcher.
 
 ## Try it with a note
 
@@ -32,7 +24,7 @@ publy account add "My WeChat account"
 publy account list --json
 ```
 
-When using the built Node entrypoint, replace `publy` above with `node "/absolute/path/to/publy/packages/cli/dist/index.js"`. [Save the Publy Key in your own terminal](../docs/guide.md#save-the-publy-key-in-your-own-terminal) with masked input. The agent uses the configured key. Enter your WeChat AppSecret on the account connection page.
+If needed, replace `publy` in the examples with the full path to the launcher. [Save the Publy Key in your own terminal](../docs/guide.md#save-the-publy-key-in-your-own-terminal) with masked input. The agent uses the configured key. Enter your WeChat AppSecret on the account connection page.
 
 After reviewing the preview, explicitly ask for delivery.
 

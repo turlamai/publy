@@ -18,7 +18,7 @@ pnpm -r build
 node packages/cli/dist/index.js --help
 ```
 
-The commands below use `publy` as shorthand for the source-built CLI entry. **Publy no longer distributes new CLI versions via the npm Registry.** The standalone installer is not available yet; see the [no-npm distribution plan](distribution.md). Until it passes platform acceptance, this is a developer source-build workflow and requires Node.js/pnpm on the build machine, not a recommended end-user install.
+The commands below use `publy` for the launcher. To use Publy without setting up a build environment, [download the portable CLI](https://publy.jrtx.site/start.html#agent-cli) and use the launcher from the extracted package. The source build above is for development.
 
 ## Check any saved Markdown before delivery
 

@@ -24,13 +24,13 @@ CLI、默认主题、Obsidian 和自托管按现行许可证保持免费。公�
 
 ## 平台与安装
 
-可使用网页排版台、开发版 CLI 或 Obsidian 插件。当前发布附件包含 Obsidian 插件。服务端需要稳定出口 IP，以及公众号实际具备的官方 API 权限。开发版服务默认只监听本机；需要远程访问时请配置经过保护的 HTTPS 反向代理。旧版若直接对外监听，升级时需调整访问方式或明确设置 `host`。
+可使用网页排版台、便携 CLI 或 Obsidian 插件。当前发布附件包含 Obsidian 插件。服务端需要稳定出口 IP，以及公众号实际具备的官方 API 权限。开发版服务默认只监听本机；需要远程访问时请配置经过保护的 HTTPS 反向代理。旧版若直接对外监听，升级时需调整访问方式或明确设置 `host`。
 
 源码构建需要 Node.js 22+、pnpm 和 Git；步骤见[开发版安装与配置](guide.zh-CN.md#准备工作)。发布附件不等于完整部署服务。
 
 ## 使用任意 Markdown 编辑器或 Agent
 
-可以在 Obsidian 笔记库内使用插件，也可以[安装官方 Publy 技能](../skills/README.zh-CN.md)，让 Agent 处理任意编辑器保存的 Markdown 文件。本地检查与预览不联网、不创建草稿。支持源文件相对图片路径与 Obsidian 嵌入，不迁移笔记库。CLI 当前仍为开发者源码构建，普通用户一键安装包尚未验收。
+可以在 Obsidian 笔记库内使用插件，也可以[安装官方 Publy 技能](../skills/README.zh-CN.md)，让 Agent 处理任意编辑器保存的 Markdown 文件。本地检查与预览不联网、不创建草稿。支持源文件相对图片路径与 Obsidian 嵌入，不迁移笔记库。[便携 CLI](https://publy.jrtx.site/start.html?lang=zh#agent-cli)包含运行时和官方技能，适用于 Apple 芯片 Mac、Windows x64 和 Linux x64。
 
 ### 本次操作选择
 
