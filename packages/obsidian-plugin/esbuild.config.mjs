@@ -51,7 +51,10 @@ const embeddedRendererAssets = {
       }).toString("base64");
       return {
         loader: "js",
-        contents: `module.exports = require("node:zlib").brotliDecompressSync(Buffer.from(${JSON.stringify(compressed)}, "base64"));`,
+        // Keep the ESM shape and the plain Uint8Array that esbuild's binary
+        // loader produced. A CommonJS Buffer export makes the __toESM interop
+        // copy every byte index as a named property of the import namespace.
+        contents: `export default new Uint8Array(require("node:zlib").brotliDecompressSync(Buffer.from(${JSON.stringify(compressed)}, "base64")));`,
       };
     });
   },
