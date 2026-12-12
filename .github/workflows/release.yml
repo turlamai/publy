@@ -30,6 +30,9 @@ concurrency:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
+  artifact-metadata: write
 
 jobs:
   release:
@@ -83,8 +86,9 @@ jobs:
       - name: Gate - plugin metadata (manifest/versions/git-tag consistency)
         run: node scripts/check-plugin-metadata.mjs
 
+      # Same pinned heap budget as obsidian-community-install.yml.
       - name: Gate - simulated Community Directory three-file install
-        run: node scripts/verify-plugin.mjs --community-only
+        run: node --max-old-space-size=1024 scripts/verify-plugin.mjs --community-only
 
       - name: Gate - CHANGELOG has a section for this version
         run: |
@@ -99,9 +103,11 @@ jobs:
           fi
           printf '%s\n' "$section" > release-notes.md
 
-      # Asset shape mirrors the 0.8.7 release: main.js, manifest.json,
-      # styles.css, versions.json (also inside the zip), the zip itself, and
-      # SHA256SUMS.txt covering all five files.
+      # The Community Directory reads only main.js, manifest.json and
+      # styles.css. Keep versions.json, the zip and SHA256SUMS.txt as well:
+      # the homepage download resolver and docs/start.html deliver
+      # publy-obsidian-<version>.zip, and release evidence is checked against
+      # the checksum manifest.
       - name: Package release assets
         run: |
           set -euo pipefail
@@ -115,6 +121,14 @@ jobs:
             sha256sum main.js manifest.json styles.css versions.json "publy-obsidian-$GITHUB_REF_NAME.zip" > SHA256SUMS.txt
           )
           cat "$stage/SHA256SUMS.txt"
+
+      - name: Attest Community Directory files
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            release-assets/main.js
+            release-assets/manifest.json
+            release-assets/styles.css
 
       - name: Create the GitHub Release
         env:

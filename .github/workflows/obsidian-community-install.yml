@@ -31,4 +31,8 @@ jobs:
       - name: Verify built plugin metadata
         run: node scripts/check-plugin-metadata.mjs
       - name: Verify only Community Directory files (no ZIP or sidecars)
-        run: node scripts/verify-plugin.mjs --community-only
+        # Hosted runners have different RAM, so Node's default heap limit
+        # differs too (~2 GB on macOS, ~4 GB elsewhere). Pin one budget on
+        # every OS so a load-time memory blow-up fails everywhere. The measured
+        # peak is about 150 MB on Node 22.
+        run: node --max-old-space-size=1024 scripts/verify-plugin.mjs --community-only

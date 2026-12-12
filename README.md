@@ -14,7 +14,7 @@ Editor-independent Markdown-to-WeChat draft publishing: local rendering and pref
 
 Compliance: Publy only uses official WeChat MP APIs. No account simulation, no browser automation.
 
-Publy is listed in [Obsidian Community Plugins](https://community.obsidian.md/plugins/publy). Local preview and rich-text copy are free without an account or network access. Direct draft delivery needs network access and a connected WeChat Official Account. Use your own open-source Publy server for free, or verify your email to purchase optional Publy hosting for ¥29 per calendar month.
+Publy is listed in [Obsidian Community Plugins](https://community.obsidian.md/plugins/publy). Local preview and rich-text copy are free without an account or network access. Direct draft delivery needs network access and a connected WeChat Official Account. Use your own open-source Publy server for free, or verify your email to purchase optional Publy hosting for ¥29 per calendar month. The desktop plugin reads local media and optional theme files and creates temporary render outputs. Its bundled renderer exceeds the 5 MB Obsidian Sync Standard per-file limit.
 
 **Use any Markdown file:** [English workflow and acceptance criteria](docs/editor-workflows.md) · [中文](docs/editor-workflows.zh-CN.md). Obsidian is optional; Publy does not require a particular editor.
 

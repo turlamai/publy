@@ -3,7 +3,8 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { Plugin, ItemView, WorkspaceLeaf, Notice, TFile, requestUrl, setIcon } from "obsidian";
+import { shell } from "electron";
+import { Plugin, ItemView, WorkspaceLeaf, Notice, TFile, requestUrl } from "obsidian";
 import {
   renderMarkdown,
   renderCards,
@@ -18,15 +19,11 @@ import {
   draftIdempotencyKey,
   setPngRenderer,
   setEmbeddedFontSubsets,
-  generateTitleCover,
-  listInstalledThemes,
-  readInstalledTheme,
   BUILTIN_CARD_THEMES,
 } from "@publy/core";
 import { configureBundledMath } from "@publy/core/math-bundled";
 import { t, setLanguage } from "./i18n.js";
-import { availableArticleThemes, articleThemeCss } from "./article-themes.js";
-import { imageContentType, fileToBase64, pickLocalImageFiles } from "./image-input.js";
+import { articleThemeCss } from "./article-themes.js";
 import { VIEW_TYPE_PUBLY_PREVIEW, PUBLY_HISTORY_VIEW, DEFAULT_SETTINGS, type PublySettings, type PublishResponse, type PublishResultInfo, type HistoryEntry, type JobEntry } from "./types.js";
 import { PublyPreviewView, PublyHistoryView } from "./views.js";
 import { AccountModal, CoverPickerModal, ScheduleModal, PublicationOptionsModal } from "./modals.js";
@@ -36,7 +33,7 @@ import embeddedResvgWasm from "@resvg/resvg-wasm/index_bg.wasm";
 // highlight css inlined as text by esbuild (loader ".css": "text")
 import hljsGithubCss from "highlight.js/styles/github.css";
 import hljsGithubDarkCss from "highlight.js/styles/github-dark.css";
-// esbuild's binary loader embeds these two font subsets in main.js. Official
+// The build embeds these two font subsets in main.js. Official
 // Community Directory installs do not fetch the dist/fonts sidecar.
 import embeddedRegularFont from "../../core/fonts/NotoSansSC-subset-Regular.otf";
 import embeddedBoldFont from "../../core/fonts/NotoSansSC-subset-Bold.otf";
@@ -113,7 +110,8 @@ export default class PublyPlugin extends Plugin {
       new Notice(t("wasmInitFail"));
     }
 
-    this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+    const storedSettings: unknown = await this.loadData();
+    this.settings = { ...DEFAULT_SETTINGS, ...storedSettings as Partial<PublySettings> | null };
     setLanguage(this.settings.lang ?? "auto");
 
     this.registerView(VIEW_TYPE_PUBLY_PREVIEW, (leaf: WorkspaceLeaf) => new PublyPreviewView(leaf, this));
@@ -145,7 +143,7 @@ export default class PublyPlugin extends Plugin {
         if (!previewOpen()) return;
         if (!(file instanceof TFile) || file.path !== this.livePreviewPath) return;
         window.clearTimeout(liveTimer);
-        liveTimer = window.setTimeout(() => void this.previewCurrentNote(file as TFile), 900);
+        liveTimer = window.setTimeout(() => void this.previewCurrentNote(file), 900);
       }),
     );
 
@@ -210,10 +208,6 @@ export default class PublyPlugin extends Plugin {
     });
 
     this.addSettingTab(new PublySettingTab(this.app, this));
-  }
-
-  async onunload(): Promise<void> {
-    /* nothing persistent */
   }
 
   async saveSettings(): Promise<void> {
@@ -328,7 +322,7 @@ export default class PublyPlugin extends Plugin {
       leaf = created;
       await leaf.setViewState({ type: viewType, active: true });
     }
-    workspace.revealLeaf(leaf);
+    await workspace.revealLeaf(leaf);
     return leaf.view as ItemView;
   }
 
@@ -440,7 +434,7 @@ export default class PublyPlugin extends Plugin {
       return;
     }
     // let the UI paint the note switch before the (synchronous) render
-    await new Promise<void>((r) => setTimeout(r, 0));
+    await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
     if (gen !== this.previewGen) return;
     try {
       const rendered = renderMarkdown(raw, this.renderOptions(f));
@@ -554,10 +548,10 @@ export default class PublyPlugin extends Plugin {
   private async previewInBrowser(render: () => Promise<string>): Promise<void> {
     try {
       const html = await render();
-      const { shell } = require("electron") as typeof import("electron");
       const out = os.tmpdir() + `/publy-preview-${Date.now()}.html`;
       fs.writeFileSync(out, html);
-      shell.openPath(out);
+      const error = await shell.openPath(out);
+      if (error) throw new Error(error);
     } catch (err) {
       new Notice(`Publy: ${(err as Error).message}`);
     }

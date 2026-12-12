@@ -3,6 +3,9 @@
 ## Unreleased
 
 - Add opt-in email-first hosted purchase via the Commerce customer portal. Reuse the same billing account for renewal and browser-encrypted key delivery.
+- Obsidian: index settings in the global settings search on Obsidian 1.13+ while keeping the legacy settings display on older versions.
+- Obsidian: compress the embedded fonts and WASM, shrinking `main.js` from about 22.0 MB to 17.5 MB with identical unpacked bytes. The bundle still exceeds the 5 MB Obsidian Sync Standard per-file limit.
+- Obsidian releases: attest the three Community Directory files with GitHub build provenance, and keep the manual-install ZIP and `SHA256SUMS.txt`.
 
 ## [0.8.10] — 2026-12-11
 
