@@ -1,6 +1,6 @@
 # Publy — Obsidian Community Directory 发布与审核（当前流程）
 
-> 截至 2026-12-10，Publy 0.8.9 已通过官方自动审核并在 [Obsidian 社区目录](https://community.obsidian.md/plugins/publy) 公开上架。后台报告无阻塞错误，构建逐字节复现成功。0.8.8 的三平台干净库实机证据见 #12。
+> 截至 2026-12-12，`publy` 已列入公开镜像 `community-plugins.json`，并在 [Obsidian 社区目录](https://community.obsidian.md/plugins/publy) 公开上架：0.8.9 通过官方自动审核（无阻塞错误，构建逐字节复现）。目录统计已记录 0.8.10 的下载。0.8.8 的三平台干净库实机证据见 #12。
 
 [English user guide](USER-GUIDE.md) · [中文使用指南](USER-GUIDE.zh-CN.md)
 
@@ -27,9 +27,9 @@
 
 ## 3. 发布前的机器可验证门禁
 
-1. `pnpm install --frozen-lockfile && pnpm -r build && pnpm -r test`；执行 `node scripts/check-plugin-metadata.mjs` 和 `node scripts/verify-plugin.mjs`。后者模拟 Obsidian API，不能替代桌面测试。正式发行前还必须执行 `node scripts/verify-plugin.mjs --community-only`（只复制 main.js、manifest.json、styles.css，严格拒绝任何额外 node_modules/ 和 fonts/）；Actions 的 **Obsidian Community Directory three-file gate** 在每次 PR/main 推送时验证 Windows/macOS/Linux，也可手动运行。它拒绝外部网络及运行时包加载，并检查真实公式 PNG、卡片和重新加载；该脚本仍只模拟 Obsidian，成功后也必须通过真实桌面库验收。
+1. `pnpm install --frozen-lockfile && pnpm -r build && pnpm -r test`；执行 `node scripts/check-plugin-metadata.mjs` 和 `node scripts/verify-plugin.mjs`。后者模拟 Obsidian API，不能替代桌面测试。正式发行前还必须执行 `node scripts/verify-plugin.mjs --community-only`（只复制 main.js、manifest.json、styles.css，严格拒绝任何额外 node_modules/ 和 fonts/）；Actions 的 **Obsidian Community Directory three-file gate** 在每次 PR/main 推送时验证 Windows/macOS/Linux，也可手动运行。三个平台使用同一 1024 MB 堆预算（`node --max-old-space-size=1024`），加载期内存失控会在每个平台失败，而不只是默认堆最小的 macOS。它拒绝外部网络及运行时包加载，并检查真实公式 PNG、卡片和重新加载；该脚本仍只模拟 Obsidian，成功后也必须通过真实桌面库验收。
 2. 确认仓库根 `manifest.json` 与 `packages/obsidian-plugin/manifest.json` 完全一致；根/子 `versions.json` 一致，`packages/obsidian-plugin/package.json` 版本匹配。`0.8.7` 已于 2026-11-08 发布（tag `0.8.7`，commit `c0a3573`）；后续版本必须重新执行本节。
-3. 从审核通过的确切 commit SHA 构建；以相同版本号创建 Git tag 和 GitHub Release，上传构建产物 `main.js`、`manifest.json`、`styles.css`。确保 Release assets 实际与本次构建内容一致，并记录校验和；不要使用旧 Release 附件。
+3. 从审核通过的确切 commit SHA 构建；以相同版本号创建 Git tag 和 GitHub Release，上传构建产物 `main.js`、`manifest.json`、`styles.css`。确保 Release assets 实际与本次构建内容一致，并记录校验和；不要使用旧 Release 附件。`.github/workflows/release.yml` 为这三个文件生成 GitHub 构建来源证明（attestation），并继续附上 `SHA256SUMS.txt` 与手动安装 ZIP；官网下载按钮依赖该 ZIP 的资产名。
 4. **重要**：在干净的真实 Obsidian 桌面库中，仅复制社区安装会取得的三个文件，禁止额外字体、模块或 ZIP；重启后验证离线预览、富文本复制、图片卡片、数学公式、加载/卸载、更新和错误提示，覆盖实际支持的操作系统。已于 2026-11-27/28 用 0.8.8 发布资产三平台通过（#12，证据见 issue 评论）。
 5. 审查无动态广告、客户端遥测、自更新/自装依赖、不透明混淆；根目录 `README.md` 和 `LICENSE` 可访问；`isDesktopOnly: true` 与 Node/Electron 使用相符；命令 ID 不自带插件 ID 前缀；无样例模板遗留。
 6. 用户可见文档明确披露：本地预览无需账户；草稿投递需要用户自己的服务端、网络、公众号/API 权限与 key；可能涉及库外文件；默认商业托管当前不可购买。真实付款开通前按实际功能选择目录的 `Optional payment`（若通过可选付费托管扩展能力），不能把付费服务包装成永久免费。根据后台官方分类解释确认最终标签。

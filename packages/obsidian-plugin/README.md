@@ -16,13 +16,13 @@ A desktop Obsidian client for [Publy](https://github.com/turlamai/publy): previe
 - Query the result of an ambiguous network failure using the original request identity. A timeout is not evidence of failure: inspect the WeChat draft box before deciding whether to submit again.
 - Schedule and inspect server-side drafts/jobs only when your deployment provides those capabilities.
 
-Use HTTPS or a trusted private tunnel; keep the WeChat AppSecret on the server. The plugin stores its Publy API key in local Obsidian plugin settings — secure your vault and device accordingly. The public Publy hosted subscription service is **not** open for purchase.
+Use HTTPS or a trusted private tunnel; keep the WeChat AppSecret on the server. The plugin stores its Publy API key in local Obsidian plugin settings — secure your vault and device accordingly. Optional Publy hosting is available separately for ¥29 per calendar month; see [PRICING.md](../../PRICING.md).
 
-## Installation status (2026-10-30)
+## Installation
 
 Install Publy from [Obsidian Community](https://community.obsidian.md/plugins/publy). For manual installation, copy `main.js`, `manifest.json`, and `styles.css` from the same plugin version on [GitHub Releases](https://github.com/turlamai/publy/releases) into your vault's `.obsidian/plugins/publy/` directory and enable the plugin. The bundle includes the offline renderer and fonts.
 
-**Publy is not yet confirmed as listed in the official Obsidian Community directory.** The directory installer downloads only `main.js`, `manifest.json` and `styles.css`. The 0.8.7 release ships the three-file candidate that passes the simulated offline installation gate; listing, plus a real clean-vault install/update from the directory, remains unverified. Do not treat a successful ZIP install or simulated test as a verified community-directory install. Track the [official-install compatibility blocker](https://github.com/turlamai/publy/issues/12) and [release / directory review status](https://github.com/turlamai/publy/issues/14).
+Publy is listed in the official Obsidian Community directory. The directory installer downloads only `main.js`, `manifest.json` and `styles.css`; each release also attaches a ZIP for manual installation and `SHA256SUMS.txt` for verification. The plugin reads local media and optional theme files, writes temporary render output, and its bundle exceeds the 5 MB Obsidian Sync Standard per-file limit. A simulated three-file install is checked in CI; directory installation on a pristine vault is tracked in [#14](https://github.com/turlamai/publy/issues/14).
 
 For source development: use Node.js 22+, pnpm 11, `pnpm install --frozen-lockfile`, and `pnpm -r build`. Built plugin files are in `packages/obsidian-plugin/dist/`; the simulated smoke script is `node scripts/verify-plugin.mjs` at the repository root. This smoke script is not actual Obsidian desktop acceptance.
 
@@ -49,4 +49,4 @@ Open an [issue](https://github.com/turlamai/publy/issues) with plugin version, O
 
 ## Explicit draft options
 
-Obsidian is the recommended editor. Select article, images with a caption, or text cards; draft actions open an operation dialog naming the note and account. Choose a title, author, summary and caption, preview locally, then explicitly confirm draft delivery. The existing cover picker and theme settings supply the other operation options. Cancel never submits. No note properties control publication, and the original file remains unchanged. CLI and the official skill use the same core parameter contract; no external CLI binary is needed by the plugin. Public hosted checkout remains closed.
+Obsidian is the recommended editor. Select article, images with a caption, or text cards; draft actions open an operation dialog naming the note and account. Choose a title, author, summary and caption, preview locally, then explicitly confirm draft delivery. The existing cover picker and theme settings supply the other operation options. Cancel never submits. No note properties control publication, and the original file remains unchanged. CLI and the official skill use the same core parameter contract; no external CLI binary is needed by the plugin.
