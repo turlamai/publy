@@ -19,7 +19,7 @@ markdown 文件 → publy CLI → publy-server（你的服务器）→ 微信官
 
 ## 当前可用范围
 
-公开托管尚未开放注册、购买或付款。请先使用本地渲染与自己的服务端，不向历史托管地址发送 API key 或 AppSecret。服务端默认关闭旧版 `/purchase`、`/order/:id`、`/lookup`、`/pay/xunhupay/notify` 路由，统一返回 `CHECKOUT_NOT_AVAILABLE`。旧版手工收款流程仅供进程内隔离模拟测试，服务端配置文件不能启用它。配置缺失的支付宝／虎皮椒渠道不再静默降级为手工收款。托管支付需按 [#17](https://github.com/turlamai/publy/issues/17) 接入 Commerce/Permit 并完成真实商户与授权验收。完整状态、隐私和恢复说明见 [USER-GUIDE.zh-CN.md](USER-GUIDE.zh-CN.md)。
+[官方托管](https://publy.jrtx.site/hosted.html?lang=zh)请按[使用指南](USER-GUIDE.zh-CN.md)购买和连接公众号。旧版购买路由已停用。以下自托管配置使用你自己的服务器。
 
 ## 准备工作
 
@@ -29,7 +29,7 @@ markdown 文件 → publy CLI → publy-server（你的服务器）→ 微信官
 
 ### 2. 本机 CLI（开发期）
 
-**Publy 不再通过 npm Registry 发布新的 CLI 包。** 当前尚未提供通过验收的独立安装包，普通用户不应按旧版 npm 命令安装。发行方式与 Racket 原生程序实验见 [无需 npm 的分发计划](distribution.md)。在独立程序完成前，开发者可从源码构建：
+日常使用可从[官网下载安装便携 CLI](https://publy.jrtx.site/start.html?lang=zh#agent-cli)。包内自带运行时。开发者如需修改或构建 Publy，可按下列命令操作。
 
 ```bash
 git clone https://github.com/turlamai/publy.git && cd publy
@@ -45,7 +45,6 @@ pnpm install --frozen-lockfile && pnpm -r build
 
 ```bash
 publy config set server https://your-server.example          # 服务器地址
-publy config set api_key <你的APIkey>                     # 与服务器端一致
 publy config set media_dirs "D:/Notes/0.asset/media"     # 附件目录，多个用逗号分隔
 publy account add TuringLambdaAI --app-id wx... --author 吉人 --theme claude
 publy account add 另一个号 --theme medium                  # 多账号逐个 add
@@ -68,6 +67,27 @@ publy account list
 ```
 
 `media_dirs` 是 Obsidian 附件目录：正文里的 `![[img.png]]` 会按这些目录递归解析，**源文件永不修改**。
+
+### 在自己的终端保存 Publy Key
+
+用标准输入传递 Key，避免它出现在命令参数和命令历史中。Bash 或 Zsh 用户运行下面这段，在提示出现后粘贴 Key，再按回车。
+
+```bash
+printf 'Publy Key: '
+if IFS= read -rs publy_key; then
+  printf '\n'
+  printf '%s\n' "$publy_key" | publy config set api_key --stdin
+fi
+unset publy_key
+```
+
+PowerShell 7.2 或更新版本可以运行：
+
+```powershell
+(Read-Host 'Publy Key' -MaskInput) | publy config set api_key --stdin
+```
+
+CLI 会将 Key 保存到本机配置。请妥善保管配置文件。
 
 ### 4. 服务器端注册账号
 
@@ -109,7 +129,7 @@ publy check "D:/Notes/article.md" --json  # 输出给 agent 的结构化问题�
 ```
 
 退出码：成功 0、文件输入错误 2、发布前检查不通过 4。该功能不修改源笔记、
-不建立草稿。尚未提供经过跨平台验收的用户安装器，当前为源码构建工具。
+不建立草稿。
 设计与后续支持的编辑器见 [跨编辑器工作流](editor-workflows.zh-CN.md)。
 
 **防止缺图草稿：** `publy check` 与 `publy publish` 都会检查缺失图片/

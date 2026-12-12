@@ -1,5 +1,4 @@
-// Plugin settings UI. Local-only settings never need a server; the hosted
-// subscription is not sold, so no purchase action is offered here.
+// Plugin settings for local formatting and optional draft delivery.
 import { App, Setting, PluginSettingTab, Notice, requestUrl, requireApiVersion, type SettingDefinitionRender } from "obsidian";
 import type PublyPlugin from "./main.js";
 import { t, setLanguage } from "./i18n.js";
@@ -112,13 +111,16 @@ export class PublySettingTab extends PluginSettingTab {
 
   private renderIntro(container: HTMLElement): void {
     const intro = container.createDiv({ cls: "publy-settings-intro" });
-    intro.createDiv({ text: t("intro") });
+    intro.createDiv({ text: t("introFree") });
+    intro.createDiv({ text: t("introHosted") });
+    intro.createDiv({ text: t("introSelfHosted") });
     const links = intro.createDiv({ cls: "publy-settings-intro-links" });
-    links.createEl("a", {
-      text: t("guideLink"),
-      href: "https://publy.jrtx.site/wechat.html",
-      attr: { target: "_blank", rel: "noopener noreferrer" },
-    });
+    const mkLink = (text: string, url: string) => {
+      links.createEl("a", { text, href: url, attr: { target: "_blank", rel: "noopener noreferrer" } });
+    };
+    mkLink(t("hostedLink"), "https://publy.jrtx.site/hosted.html");
+    mkLink(t("selfHostedLink"), t("selfHostedUrl"));
+    mkLink(t("guideLink"), "https://publy.jrtx.site/wechat.html");
   }
 
   private textSetting(key: "server" | "apiKey" | "mediaDir", name: string, desc: string, placeholder: string): PublySettingDefinition {

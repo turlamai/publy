@@ -6,17 +6,17 @@ Editor-independent Markdown-to-WeChat draft publishing: local rendering and pref
 
 **English** · [中文](README.zh-CN.md)
 
-- **Focus your writing in Obsidian.** The plugin is the recommended interface; an agent or the CLI can use the same source file directly. `publy check a.md` reports missing images before any draft is sent. The current CLI remains a developer source build.
+- **Publish from your agent.** Give it a Markdown file, review the layout, then ask it to send the draft to a named WeChat Official Account. Use the [official Publy skill](skills/README.md) with the [portable CLI](https://publy.jrtx.site/start.html#agent-cli).
 - **The Obsidian plugin renders and delivers the current note to WeChat drafts in place**: in-app article preview, image-post card deck preview, rich-text copy, publish progress — no browser needed.
 - **Image posts as a first-class citizen.** `publy card post.md` renders themed 3:4 card PNGs deterministically — pixel-perfect Chinese text, seconds per deck, no AI image generation.
 - **Use themes without registry packages.** Built-in themes work offline; the development CLI can also pack, add, preview, update and remove content-only article theme bundles. HTTPS downloads require a user-supplied SHA-256. Obsidian can select validated local bundles; signed theme downloads and an installation catalogue are not available; see the [user guide](docs/USER-GUIDE.md#use-a-standalone-article-theme-cli-development-build).
-- **Open core, no lock-in.** The CLI and a self-hostable server are open source (AGPL-3.0) and speak the same protocol as the hosted cloud. The future hosted service would provide: stable egress IP for the WeChat API whitelist, AppSecret custody, token lifecycle, scheduling, multi-account.
+- **Open core, no lock-in.** The CLI and a self-hostable server are open source (AGPL-3.0) and speak the same protocol as the hosted cloud. The optional managed service provides a stable egress IP and handles delivery to your WeChat Official Account.
 
 Compliance: Publy only uses official WeChat MP APIs. No account simulation, no browser automation.
 
-Status: the free browser workbench and hosted checkout are available. Install Publy from the [Obsidian Community Directory](https://community.obsidian.md/plugins/publy). Local previews and rich-text copy work offline. The desktop plugin reads local media and optional theme files and creates temporary render outputs. Its bundled renderer exceeds the 5 MB Obsidian Sync Standard per-file limit.
+Publy is listed in [Obsidian Community Plugins](https://community.obsidian.md/plugins/publy). Local preview and rich-text copy are free without an account or network access. Direct draft delivery needs network access and a connected WeChat Official Account. Use your own open-source Publy server for free, or verify your email to purchase optional Publy hosting for ¥29 per calendar month. The desktop plugin reads local media and optional theme files and creates temporary render outputs. Its bundled renderer exceeds the 5 MB Obsidian Sync Standard per-file limit.
 
-**Use any Markdown file:** [English workflow and acceptance criteria](docs/editor-workflows.md) · [中文](docs/editor-workflows.zh-CN.md). Obsidian is optional; Publy does not require a particular editor. Obsidian still requires real clean-machine acceptance.
+**Use any Markdown file:** [English workflow and acceptance criteria](docs/editor-workflows.md) · [中文](docs/editor-workflows.zh-CN.md). Obsidian is optional; Publy does not require a particular editor.
 
 [Step-by-step WeChat connection and IP whitelist](docs/wechat-setup.md)
 
@@ -27,8 +27,8 @@ CLI, default themes, Obsidian and self-hosting remain free under their existing 
 | Path | Time | You need |
 | --- | --- | --- |
 | [Browser workbench](https://publy-api.jrtx.site/workbench/) | Right away | A browser and Markdown. No account for formatting and copy. |
-| [Obsidian plugin](https://publy.jrtx.site/start.html) | ~5 min | Obsidian desktop 1.5+; a server only for draft delivery |
-| [CLI + official skill](https://publy.jrtx.site/start.html) | ~10 min | Node 22+ and pnpm (source build; no signed installer yet) |
+| [Obsidian plugin](https://publy.jrtx.site/start.html) | ~5 min | Obsidian desktop 1.7.2+; a server only for draft delivery |
+| [Agent with the official Publy skill](skills/README.md) | Setup once | [Portable CLI download](https://publy.jrtx.site/start.html#agent-cli) |
 | [Self-host the server](https://publy.jrtx.site/start.html) | ~20 min | Linux, Node 22/24, a WeChat Official Account |
 | [Hosted service](https://publy.jrtx.site/hosted.html) | — | Verify your email and connect an Official Account with draft API access |
 
@@ -40,16 +40,15 @@ The [Publy publishing skill](skills/publy-publish/SKILL.md) helps compatible age
 
 ## Quick start
 
+In your own terminal, [save your Publy Key](docs/guide.md#save-the-publy-key-in-your-own-terminal) before sending the first draft.
+
 ```bash
 publy config set server https://your-server.example
-publy config set api_key "$PUBLY_API_KEY"   # POSIX shell: set the environment variable first
 publy account add me --app-id wx... --theme claude
 publy check article.md
 publy preview article.md     # review locally; no draft is submitted
 publy publish article.md --format article --account me  # only after approval: create a WeChat draft, not a public post
 ```
-
-For PowerShell, replace `"$PUBLY_API_KEY"` with `"$env:PUBLY_API_KEY"`. The CLI receives the key as an argument, which may be visible to local process inspection; do not paste credentials into shared logs.
 
 For text cards, write `## cover` / `## point` / `## list` / `## ending` sections. Supply `--caption` or `--caption-file` (or place the caption before the first section). Use `--format cards` for check, preview and publish; specify `--account` and authorize draft creation. Note properties never select the format.
 

@@ -597,7 +597,20 @@ async function cmdCard(file: string, opts: Record<string, any>): Promise<void> {
   }
 }
 
-async function cmdConfigSet(key: string, value: string, opts: { json?: boolean } = {}): Promise<void> {
+async function readKeyFromStdin(): Promise<string> {
+  const chunks: Buffer[] = [];
+  let bytes = 0;
+  for await (const chunk of process.stdin as AsyncIterable<Buffer>) {
+    bytes += chunk.length;
+    if (bytes > 4096) throw new Error("API key input is too long");
+    chunks.push(chunk);
+  }
+  const key = Buffer.concat(chunks).toString("utf8").replace(/\r?\n$/, "");
+  if (!key || /[^\x21-\x7e]/.test(key)) throw new Error("Expected one nonempty API key");
+  return key;
+}
+
+async function cmdConfigSet(key: string, value: string | undefined, opts: { json?: boolean; stdin?: boolean }): Promise<void> {
   const result = (ok: boolean, code: string): void => {
     if (opts.json) {
       // Do not echo values: URLs can contain credentials and api_key is secret.
@@ -611,6 +624,25 @@ async function cmdConfigSet(key: string, value: string, opts: { json?: boolean }
   if (!allowed.includes(key)) {
     if (!opts.json) console.error("publy: unknown config key (allowed: " + allowed.join(", ") + ")");
     result(false, "CONFIG_KEY_INVALID");
+    process.exitCode = 1;
+    return;
+  }
+  if (opts.stdin) {
+    try {
+      if (key !== "api_key" || value !== undefined || process.stdin.isTTY) {
+        throw new Error("Standard input requires a piped API key only");
+      }
+      value = await readKeyFromStdin();
+    } catch {
+      if (!opts.json) console.error("publy: pipe one API key to config set api_key --stdin without a positional value");
+      result(false, "CONFIG_STDIN_INVALID");
+      process.exitCode = 1;
+      return;
+    }
+  }
+  if (value === undefined) {
+    if (!opts.json) console.error("publy: specify a config value or pipe the API key with --stdin");
+    result(false, "CONFIG_VALUE_REQUIRED");
     process.exitCode = 1;
     return;
   }
@@ -1283,7 +1315,7 @@ const AGENT_USAGE: Record<string, string> = {
   quota: "publy quota --json",
   "account list": "publy account list --json",
   "account add": "publy account add <name> --json [--app-id <id>]",
-  "config set": "publy config set <key> <value> --json",
+  "config set": "publy config set <key> <value> --json | publy config set api_key --stdin --json",
   "theme ls": "publy theme ls --json",
   "theme pack": "publy theme pack <css-file> --id <id> --theme-version <version> --name <name> --license <license> --output <file> [--sign-key <pem>] --json",
   "theme add": "publy theme add <file-or-https-url> [--sha256 <hash>] [--trusted-key <base64>] --json",
@@ -1707,10 +1739,11 @@ export function createProgram(): Command {
   configCmd
     .command("set")
     .argument("<key>")
-    .argument("<value>")
+    .argument("[value]")
     .description("set server / api_key / default_account / media_dirs (comma-separated)")
+    .option("--stdin", "read an API key from piped standard input")
     .option("--json", "structured result with no credential values")
-    .action(async (key: string, value: string, opts: { json?: boolean }) => cmdConfigSet(key, value, opts));
+    .action(cmdConfigSet);
 
   const accountCmd = program.command("account").description("Manage accounts");
   accountCmd

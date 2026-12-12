@@ -14,7 +14,6 @@ English：[agent-cli.md](agent-cli.md) · 简体中文
 
 ```bash
 publy capabilities --json
-publy config set api_key "$PUBLY_API_KEY" --json
 publy check "D:/Notes/article.md" --json
 publy preview "D:/Notes/article.md" --json
 publy render "D:/Notes/article.md" --json
@@ -133,7 +132,7 @@ publy draft delete <mediaId> --account "我的公众号" --json
 推荐流程：**发现能力 → 检查 → 本地预览 → 用户确认账号 →
 投递草稿 → 查询与恢复**。
 
-`config set <key> <value> --json` 是需要用户授权的本地配置变更，输出单个 `config-set` JSON 对象。`CONFIG_SAVED`、`CONFIG_KEY_INVALID`、`CONFIG_INVALID`、`CONFIG_WRITE_FAILED` 均不回显值（包括 API Key、含凭据的 URL）。
+`config set <key> <value> --json` 是需要用户授权的本地配置变更，输出单个 `config-set` JSON 对象。`CONFIG_SAVED`、`CONFIG_KEY_INVALID`、`CONFIG_INVALID`、`CONFIG_WRITE_FAILED` 均不回显值（包括 API Key、含凭据的 URL）。`config set api_key --stdin --json` 从管道读取一个 Key，无需位置参数。输入无效返回 `CONFIG_STDIN_INVALID`。未提供位置参数且未使用 `--stdin` 时返回 `CONFIG_VALUE_REQUIRED`。
 
 `account add <name> --json` 返回单个 `account-add` 对象，成功码为 `ACCOUNT_SAVED`，错误码为 `ACCOUNT_NAME_INVALID`、`CONFIG_INVALID` 或 `CONFIG_WRITE_FAILED`。输出不包含 App ID、作者元数据或配置原文；未指定参数会保留原有字段。此操作修改本地配置，Agent 须事先获得用户明确授权。
 

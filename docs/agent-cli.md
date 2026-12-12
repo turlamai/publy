@@ -52,7 +52,7 @@ contract, not an exactly-once guarantee. A specific `WECHAT_<code>` response
 from the server is an explicit rejection and is reported as `rejected`;
 unrecognized server failures remain unknown.
 
-`config set <key> <value> --json` returns a single `config-set` object (`CONFIG_SAVED`, `CONFIG_KEY_INVALID`, `CONFIG_INVALID` or `CONFIG_WRITE_FAILED`) without ever echoing values, including API keys or credential-bearing URLs. This is a local mutation and requires the operator's approval.
+`config set <key> <value> --json` returns a single `config-set` object (`CONFIG_SAVED`, `CONFIG_KEY_INVALID`, `CONFIG_INVALID` or `CONFIG_WRITE_FAILED`) without ever echoing values, including API keys or credential-bearing URLs. Use `config set api_key --stdin --json` to read one key from a pipe with no positional value. Invalid input returns `CONFIG_STDIN_INVALID`. A missing value without `--stdin` returns `CONFIG_VALUE_REQUIRED`. This is a local mutation and requires the operator's approval.
 `jobs cancel --json` and `jobs retry --json` now return structured results,
 but are **mutating operations requiring explicit user approval**. If their
 network outcome is uncertain, they return `status:"unknown"` with the original

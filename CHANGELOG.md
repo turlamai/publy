@@ -4,6 +4,13 @@
 
 - Add opt-in email-first hosted purchase via the Commerce customer portal. Reuse the same billing account for renewal and browser-encrypted key delivery.
 
+## [0.8.10] — 2026-12-11
+
+- Explain free local preview and copy, optional ¥29 per calendar month Publy hosting,
+  and free open-source self-hosting in Obsidian settings.
+- Add shortcuts for managed delivery, self-hosting and connecting a WeChat Official
+  Account. Show the official hosted server URL alongside the service address field.
+
 ## Server 0.2.7 — 2026-12-05
 
 - Add optional Commerce account recovery to the hosted setup and purchase pages.

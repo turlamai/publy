@@ -8,7 +8,7 @@ Turn Markdown into WeChat article drafts and image-post cards, with local previe
 
 CLI, default themes, Obsidian and self-hosting remain free under their existing licences. Public hosted purchasing is open (Personal ¥29 per calendar month, no auto-renewal); there is no unlimited plan.
 
-The development plugin embeds its rendering assets in `main.js`. Three-file offline installation is under test; actual clean-vault installation and update acceptance remain open ([#12](https://github.com/turlamai/publy/issues/12), [#15](https://github.com/turlamai/publy/issues/15)).
+Install or update Publy through [Obsidian Community Plugins](https://community.obsidian.md/plugins/publy). The [standalone desktop app](https://github.com/turlamai/publy/issues/118) is in candidate testing and has no public installer yet.
 
 ## First use without server knowledge
 
@@ -24,13 +24,13 @@ When your server shows **Open account recovery** on its setup page, follow it to
 
 ## Platforms and installation
 
-Use the browser workbench, the developer CLI or the Obsidian plugin. Published release assets currently include the Obsidian plugin. A server needs stable outbound IP and the account’s actual official API permissions. The development server binds to loopback by default; use a protected HTTPS reverse proxy for remote access. If upgrading a direct network listener, adjust access or explicitly set `host`.
+Use the browser workbench, the portable CLI or the Obsidian plugin. Published release assets currently include the Obsidian plugin. A server needs stable outbound IP and the account’s actual official API permissions. The development server binds to loopback by default; use a protected HTTPS reverse proxy for remote access. If upgrading a direct network listener, adjust access or explicitly set `host`.
 
 Source builds require Node.js 22+, pnpm and Git; follow the [developer installation and setup](guide.md). Release assets do not constitute a deployed service.
 
 ## Obsidian or the official agent skill
 
-Obsidian is the recommended editor and plugin experience. CLI and the official skill accept the original Markdown file independently of the editor. Use `check` and `preview` locally before confirming any draft delivery; neither submits a draft. Standard nested relative images and Obsidian embeds are supported. Original notes and their properties are preserved. The CLI is still a developer source build, not a qualified no-setup installer.
+Use the Obsidian plugin inside your vault, or [set up the official Publy skill](../skills/README.md) to work with Markdown files from any editor. Use `check` and `preview` locally before confirming any draft delivery; neither submits a draft. Standard nested relative images and Obsidian embeds are supported. Original notes and their properties are preserved. The [portable CLI](https://publy.jrtx.site/start.html#agent-cli) includes its own runtime and the official skill for macOS on Apple silicon, Windows x64 and Linux x64.
 
 ### Choose the operation
 

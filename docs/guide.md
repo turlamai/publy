@@ -4,7 +4,7 @@
 
 Publy renders Markdown locally and delivers article drafts or image-post cards through a server to official WeChat APIs. A successful draft delivery is not a public post or mass-send. Available APIs depend on your actual account permissions.
 
-Public hosted registration and payment are **not open**. Start with local rendering and your own server; do not send credentials to an old hosted URL. The server disables the historical `/purchase`, `/order/:id`, `/lookup` and `/pay/xunhupay/notify` routes by default (`CHECKOUT_NOT_AVAILABLE`). The legacy manual checkout can only be exercised by isolated in-process test fixtures; a server configuration file cannot enable it. Missing Alipay/XunhuPay configuration never silently falls back to manual selling. Hosted checkout must move to Commerce/Permit and pass the merchant admission and authorization gates in [#17](https://github.com/turlamai/publy/issues/17). See the [user guide](USER-GUIDE.md) for availability, privacy and recovery limits.
+For [official hosted delivery](https://publy.jrtx.site/hosted.html), use the current purchase and connection flow in the [user guide](USER-GUIDE.md). The legacy checkout routes are disabled. The self-hosted setup below uses your own server.
 
 ## Install from source
 
@@ -18,7 +18,7 @@ pnpm -r build
 node packages/cli/dist/index.js --help
 ```
 
-The commands below use `publy` as shorthand for the source-built CLI entry. **Publy no longer distributes new CLI versions via the npm Registry.** The standalone installer is not available yet; see the [no-npm distribution plan](distribution.md). Until it passes platform acceptance, this is a developer source-build workflow and requires Node.js/pnpm on the build machine, not a recommended end-user install.
+The commands below use `publy` for the launcher. To use Publy without setting up a build environment, [download the portable CLI](https://publy.jrtx.site/start.html#agent-cli) and use the launcher from the extracted package. The source build above is for development.
 
 ## Check any saved Markdown before delivery
 
@@ -110,9 +110,10 @@ For a source build the server entry is `packages/server/dist/index.js`. Use a se
 
 ## Configure the client and deliver one draft
 
+Set the [Publy Key](#save-the-publy-key-in-your-own-terminal), then configure the account and deliver a draft.
+
 ```sh
 publy config set server https://your-server.example
-publy config set api_key <random-server-api-key>
 publy account add test --app-id wx... --theme claude
 publy account list
 publy publish article.md --format article --account test
@@ -139,6 +140,27 @@ still leave an **unknown** outcome; reconcile using the original key and
 inspect the official drafts before deciding whether to retry.
 
 Confirm the returned outcome in WeChat’s draft backend. On a network failure the outcome is unknown, not failed: query the original request identity with `publy publish-result <key>` (the failed command prints it), and inspect the WeChat draft box before deciding whether to submit again. The same key only deduplicates a recorded success; an unknown result can still mean a draft was created. Interrupted scheduled jobs do not auto-rerun; `publy jobs retry <id>` only reconciles an existing confirmation. The source has token caching, media deduplication, bounded duplicate handling and queued jobs, but their existence is not a qualified guarantee of exactly-once delivery or crash recovery. Scheduling via `--at` needs a running, recovered server and its actual timezone/queue semantics checked first.
+
+### Save the Publy Key in your own terminal
+
+Use the CLI's standard-input option so the key stays out of command arguments and shell history. In Bash or Zsh, run this block, paste the key when prompted, and press Enter.
+
+```bash
+printf 'Publy Key: '
+if IFS= read -rs publy_key; then
+  printf '\n'
+  printf '%s\n' "$publy_key" | publy config set api_key --stdin
+fi
+unset publy_key
+```
+
+In PowerShell 7.2 or later, run:
+
+```powershell
+(Read-Host 'Publy Key' -MaskInput) | publy config set api_key --stdin
+```
+
+The CLI stores the Key in its local configuration. Keep the file private.
 
 ## Obsidian
 
