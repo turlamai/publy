@@ -1,6 +1,6 @@
 # Publy distribution without npm Registry
 
-**Status: prototype only.** Public hosted checkout and community directory installation are not qualified; no new npm Registry publication is planned.
+**CLI distribution status:** downloadable CI candidates are for verification. The official portable CLI download requires platform signatures and clean-environment acceptance. Publy does not publish new CLI packages to the npm Registry.
 
 ## Policy
 
@@ -65,6 +65,16 @@ include all required licences, test article/media/math/cards and failure
 paths without source/developer dependencies, and be verified on clean target
 machines including install, update, rollback and uninstall. Clean-machine
 Windows/Linux and x64 acceptance, executable signing and notarization remain untested.
+
+## Portable CLI archive candidate
+
+The [portable CLI workflow](../.github/workflows/portable-probe.yml) builds candidate archives and tests the extracted files. It uses a supplied platform-matched Node runtime and its license. Archive layout uses the repository's lockfile to deploy production dependencies into a hoisted tree and rejects symlinks in the packaged app. The workflow uploads a ZIP for Windows and a compressed tar archive for macOS and Linux.
+
+The archive includes the launcher, bundled Node runtime, built-in rendering assets, licenses and the `skills/publy-publish` directory. Keep the extracted tree together. In the intended customer flow, the agent uses the launcher by absolute path or finds it on PATH, and loads the included skill through its normal local skill mechanism. The first-run check recreates that package layout without Node on PATH, previews a Chinese Markdown article with a formula and local cover, saves a synthetic key, and queries a simulated draft whose delivery response was lost. The workflow checks cards and images separately. No live WeChat service is used.
+
+Before publication, record the runtime origin, source commit and hashes of the final archives. Verify Developer ID and Apple notarization on the macOS deliverable. Windows uses a self-signed Authenticode launcher and relies on signed GitHub build provenance for independent verification of the archive; customers do not need to install the signing certificate. Linux uses signed GitHub build provenance. Verify the downloaded archive using `gh attestation verify ARCHIVE --repo turlamai/publy --signer-workflow turlamai/publy/.github/workflows/portable-probe.yml --source-ref refs/heads/main` and compare it with the published checksum. Re-run the first-use test with those exact bytes on clean target environments and compare the files served by the release with the accepted digests before adding the download to the website.
+
+On macOS, build with `--layout archive` and use `scripts/sign-portable-macos.sh <staged-cli-directory> <new-package.dmg>`. Configure the Developer ID Application identity and the Apple notarization profile through `PUBLY_MAC_SIGN_IDENTITY`, `PUBLY_MAC_NOTARY_PROFILE` and, when the profile is on a separate keychain, `PUBLY_MAC_NOTARY_KEYCHAIN`. The script signs embedded native code, checks first use with the signed runtime, then submits, staples and assesses the disk image. Mount and test the returned image on the clean target.
 
 ## Gate before a full Racket migration
 
