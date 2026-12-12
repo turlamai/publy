@@ -76,10 +76,25 @@ let settingTab;
 const dropdownOptions = [];
 
 class Component {
+  // Created children keep their tag, class, text and attributes so the
+  // harness can compare what a settings row renders.
+  children = [];
   replaceChildren(...children) { this.children = children; }
   empty() { this.children = []; }
-  createEl() { const el = new Component(); el.style = {}; el.setText = () => {}; return el; }
-  createDiv() { return this.createEl("div"); }
+  createEl(tag = "div", options) {
+    const info = options ?? {};
+    const el = new Component();
+    el.tag = tag;
+    el.cls = info.cls;
+    el.text = info.text;
+    el.href = info.href;
+    el.attr = info.attr;
+    el.style = {};
+    el.setText = (text) => { el.text = text; };
+    this.children.push(el);
+    return el;
+  }
+  createDiv(info) { return this.createEl("div", info); }
   appendChild() {}
   // Real Obsidian elements carry classList and the addClass/removeClass
   // helpers; settings-tab styling now goes through classes, so the stub must
@@ -263,6 +278,58 @@ const fail = (msg) => { console.error("FAIL:", msg); console.error("calls:", cal
 await inst.onload();
 if (!calls.includes("ribbon")) fail("ribbon not registered");
 if (!calls.some((c) => c.startsWith("command:"))) fail("commands not registered");
+
+// Obsidian 1.13+ renders this tab from getSettingDefinitions() and indexes
+// each name and description in the global settings search; display() only
+// serves older hosts. Both paths must offer the same settings and setup guide.
+{
+  if (typeof settingTab?.getSettingDefinitions !== "function") fail("settings tab exposes no setting definitions");
+  const definitions = settingTab.getSettingDefinitions();
+  // language, auto preview, server, key, account, media directory, theme, connection test
+  const searchable = definitions.filter((definition) => definition.searchable !== false);
+  if (searchable.length !== 8) fail(`expected eight searchable settings, found ${searchable.length}`);
+  if (searchable.some((definition) => !definition.name?.trim() || !definition.desc?.trim())) {
+    fail("a searchable setting lacks the name or description that settings search indexes");
+  }
+  if (new Set(searchable.map((definition) => definition.name)).size !== searchable.length) {
+    fail("settings search labels are not unique");
+  }
+  const setupGuide = (root) => JSON.stringify({
+    paragraphs: root.children.find((el) => el.cls === "publy-settings-intro")?.children
+      .filter((el) => el.cls !== "publy-settings-intro-links").map((el) => el.text),
+    links: root.children.find((el) => el.cls === "publy-settings-intro")?.children
+      .find((el) => el.cls === "publy-settings-intro-links")?.children
+      .map((el) => [el.text, el.href, el.attr?.target, el.attr?.rel]),
+  });
+  settingTab.display();
+  const legacyGuide = setupGuide(settingTab.containerEl);
+  let indexedGuide;
+  const cleanups = [];
+  for (const definition of definitions) {
+    const row = new Setting();
+    const cleanup = definition.render(row);
+    if (cleanup) cleanups.push(cleanup);
+    if (definition.searchable === false) indexedGuide = setupGuide(row.settingEl);
+  }
+  if (!indexedGuide || indexedGuide !== legacyGuide) {
+    fail("the indexed and the legacy settings must render the same setup guide");
+  }
+  const guide = JSON.parse(indexedGuide);
+  const hrefs = guide.links.map(([, href]) => href);
+  // Free local formatting, optional hosting and self-hosting, each with a link.
+  if (guide.paragraphs.length !== 3 || guide.paragraphs.some((text) => !String(text).trim()) ||
+      hrefs.length !== 3 || !hrefs.includes("https://publy.jrtx.site/hosted.html") ||
+      !hrefs.includes("https://publy.jrtx.site/wechat.html") || hrefs.some((href) => !/^https?:\/\//.test(href)) ||
+      guide.links.some(([text, , target, rel]) =>
+        !String(text).trim() || target !== "_blank" || rel !== "noopener noreferrer")) {
+    fail("setup guide must explain free formatting, hosting and self-hosting behind safe links");
+  }
+  // A row may return a cleanup; the account row uses it to drop a stale reply.
+  for (const cleanup of cleanups) {
+    if (typeof cleanup !== "function") fail("a settings row returned a non-function cleanup");
+    cleanup();
+  }
+}
 
 // Clipboard preflight must never report success with unresolved attachment://
 // references or unrendered formulas. No remote account or OS clipboard touched.
