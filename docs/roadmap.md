@@ -55,21 +55,41 @@ local integration work, not a merge, release, deployed service or sales claim.
   CI and native evidence. `main:/docs` triggers a public Pages deployment;
   resolve that release boundary with the owner before merge or publication.
 
-## Actual release state / 当前真实发行状态 — 2026-11-08
+## Actual release state / 当前真实发行状态 — 2026-12-12
 
-**Developer code ≠ tested release ≠ public availability.** The monorepo now
+**Developer code ≠ tested release ≠ public availability.** The monorepo
 retains TypeScript/pnpm only as an internal build tool; the old CLI package is
 private and no npm Registry release is planned. A small Racket standalone CLI
-probe exists, but it is not feature-complete. Ordinary users should eventually
-install audited OS archives from GitHub Releases, not run npm/pnpm/raco.
-See [distribution policy](distribution.md) and
-[Racket migration experiment #18](https://github.com/turlamai/publy/issues/18).
+probe exists, but it is not feature-complete. Users install audited OS
+archives from GitHub Releases, not npm/pnpm/raco. A Racket rewrite of the
+renderer was measured and declined in favor of the packaged TypeScript CLI
+([#18](https://github.com/turlamai/publy/issues/18)).
+See [distribution policy](distribution.md).
 
-**Obsidian:** source and the latest public Release are both 0.8.7 (published
-2026-11-08 from `c0a3573`; three files, ZIP and SHA-256 checksums attached).
-The official Community Directory listing and its three-file install/download
-are still unverified for cards/fonts/WASM (#12); listing/review remains
-unresolved (#14). A side-loaded ZIP is not proof of directory compatibility.
+**Obsidian — released and listed.** Source and the latest public Release are
+both 0.8.10 (published 2026-12-11 from `ec6d9ba`; the three Community
+Directory files, a manual-install ZIP and SHA-256 checksums attached). Publy
+is listed in the official Community Directory: 0.8.9 passed the automated
+review on 2026-11-28, and on 2026-12-12 the public `community-plugins.json`
+mirror contained the `publy` entry with download statistics already counting
+0.8.10. Three-file real-desktop acceptance is recorded for the 0.8.8 assets on
+macOS, Windows 11 and Ubuntu (#12). Still open in #14: the recorded 0.8.10
+directory review result and a pristine-vault install from the listing. The
+bundle stays above the 5 MB Obsidian Sync Standard per-file limit.
+
+**Portable CLI — released.** Publy CLI 1.1.0 is public
+([release](https://github.com/turlamai/publy/releases/tag/cli-v1.1.0),
+2026-12-12): a Developer ID signed and notarized macOS ARM64 DMG, a
+self-signed Windows x64 ZIP and a Linux x64 archive, with SHA-256 checksums;
+the Windows and Linux archives carry GitHub build provenance. Each final file
+was unpacked and exercised in a separate clean environment without a
+user-installed Node (#18), and the website links all three. The Windows
+signature is not a trusted publisher identity. Real payment and real Official
+Account delivery remain the owner's next test (#18, #119).
+
+**Server — packaged.** The latest packaged server release is `server-v0.2.7`
+(2026-12-05). Production was switched to a Linux x64 artifact that passed the
+Server package checks (2026-12-10, #119).
 
 **Commercial (updated 2026-11-26):** Public hosted checkout is OPEN on
 production by owner decision: the Commerce/Permit entitlement interface,
@@ -146,7 +166,7 @@ Read [the current product/interaction decision](design.md#current-scope-and-inte
 - [x] **图片消息 text 模式 caption 走 markdown 渲染** + digest 自动生成（首段前 120 字）
 - [x] **字体子集化**（2026-09-30）：pyftsubset GB2312+ASCII 共 7549 字符 → 3.4MB/字重（原 32MB），随包分发零网络，越界字符自动回退全量字体
 - [x] `--custom-theme <path>`：任意 CSS 文件即主题（变量自动解析）
-- [ ] HTTPS：Caddy 2.6.2 已装已配（publy-api.jrtx.site → 8081），等 DNS A 记录 + 安全组 443/80 开放
+- [x] HTTPS：`https://publy-api.jrtx.site/health` 经 TLS 返回 200（2026-12-12 实测）；最初的 443 握手故障见已关闭的 #5
 - [ ] **自吞狗粮进行中**：连续 2 周仅经 publy 发布（自 2026-09-29 起算，wenyan 已不可回退）
 
 ## 竞品情报（2026-09-30 调研）
@@ -164,7 +184,7 @@ Obsidian 社区已有 **8+ 个同类公众号发布插件**（Markdown Publisher
 - [x] 命令「Copy rendered rich text」：**零配置发布路径**（2026-09-30，自竞品 Dou Publish 吸收）——复制带排版 HTML 到剪贴板，粘贴进公众号编辑器，无需 AppSecret/服务器/白名单；含本地图片时的能力边界提示
 - [x] 内嵌预览面板（ItemView 常驻侧边栏：文章 HTML 模拟公众号头部，卡片模式拼版条）+ 编辑改动自动重渲染（~0.9s debounce）
 - [x] **设计系统与交互打磨（2026-10-12，0.6.0）**：styles.css 主题层（微信绿 token 落在 Obsidian 原生变量上，亮暗双主题）、发布状态机（按钮 spinner + 面板结果条：草稿/排期/去重/失败四态）、**390px 手机宽预览切换**（公众号读者大多在手机）、工具栏主题快切（10 主题即时重渲染）、历史面板时间线化、封面选择器 2.35:1 裁切缩略图 + hover/选中态、Lucide 图标全覆盖
-- [ ] 发布到 Obsidian 社区目录
+- [x] 发布到 Obsidian 社区目录：2026-11-28 公开上架（0.8.9 通过官方自动审核），公开镜像已收录；目录内干净库安装复验见 #14
 
 ## M4 — 公开商业版（尚未开放）
 
