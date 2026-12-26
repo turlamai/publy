@@ -58,7 +58,7 @@ jobs:
           - runner: ubuntu-24.04
             platform: linux-x64
             racket: x64
-          - runner: macos-latest
+          - runner: [self-hosted, macos-vmpal]
             platform: macos-arm64
             racket: arm64
           - runner: windows-latest
@@ -75,11 +75,27 @@ jobs:
           node-version: 22
           cache: pnpm
       - uses: Bogdanp/setup-racket@v1.15
+        if: runner.os != 'macOS'
         with:
           version: stable
           architecture: ${{ matrix.racket }}
           distribution: full
           variant: CS
+      - name: Use Racket on the shared macOS runner
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          # Racket is preinstalled in the VMPal macOS virtual machine.
+          version="stable"
+          case "$version" in stable|current) version=9.3 ;; esac
+          echo "$HOME/tools/racket-$version/bin" >> "$GITHUB_PATH"
+          if [ -d "$HOME/tools/cmake/CMake.app/Contents/bin" ]; then
+            echo "$HOME/tools/cmake/CMake.app/Contents/bin" >> "$GITHUB_PATH"
+          fi
+          # The system openssl is LibreSSL without Ed25519.
+          if [ -d "$HOME/tools/openssl/bin" ]; then
+            echo "$HOME/tools/openssl/bin" >> "$GITHUB_PATH"
+          fi
       - uses: actions/checkout@v4
         with:
           repository: turlamai/glaze
